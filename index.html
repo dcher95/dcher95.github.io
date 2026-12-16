@@ -1,8 +1,7 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
+    <meta charset="utf-8">
     <title>Dan Cher</title>
 
     <meta name="author" content="Dan Cher">
@@ -11,279 +10,597 @@
     <!-- Open Graph: controls the link preview card on LinkedIn, Slack, etc.
          og:image must be an absolute URL; relative paths do not resolve for
          external crawlers. -->
-    <meta name="description" content="PhD student at Washington University in St. Louis working on location encoding, satellite image synthesis, and multimodal representation learning.">
+    <meta name="description" content="PhD candidate at Washington University in St. Louis working on Earth representations, satellite image synthesis, and efficient geospatial retrieval.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://dcher95.github.io/">
-    <meta property="og:title" content="Dan Cher — Computer Vision &amp; Geospatial ML">
-    <meta property="og:description" content="PhD student at Washington University in St. Louis working on location encoding, satellite image synthesis, and multimodal representation learning.">
+    <meta property="og:title" content="Dan Cher &mdash; Computer Vision &amp; Geospatial ML">
+    <meta property="og:description" content="PhD candidate at Washington University in St. Louis working on Earth representations, satellite image synthesis, and efficient geospatial retrieval.">
     <meta property="og:image" content="https://dcher95.github.io/images/tte.png">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="shortcut icon" href="data/favicon/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" type="text/css" href="stylesheet.css">
-    
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+    <link rel="stylesheet" type="text/css" href="stylesheet.css?v=2">
+
+    <!-- Apply a saved light/dark choice before the page paints. -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body>
-    <table style="width:100%;max-width:800px;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-      <tr style="padding:0px">
-        <td style="padding:0px">
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-            <tr style="padding:0px">
-              <td style="padding:2.5%;width:63%;vertical-align:middle">
-                <p class="name" style="text-align: center;">
-                  Dan Cher
-                </p>
-                <p>I'm a PhD student at <a href="https://washu.edu/">Washington University</a> in Computational Data Sciences, where I have the honor of being an <a href="https://ai-access.wustl.edu">AI-ACCESS</a> and <a href="https://provost.washu.edu/vpge/fellowships-funding-and-support/the-ann-w-and-spencer-t-olin-chancellors-fellowship/">Olin Chancellor's</a> fellow. I'm working in the <a href="https://mvrl.cse.wustl.edu/">Multimodal Vision Research Laboratory</a> led by <a href="https://jacobsn.github.io/">Dr. Nathan Jacobs</a>.
-                </p>
-                <p>
-                  Prior to the PhD, I worked as a Data Scientist (6 YoE) tackling geospatial problems focusing on using machine learning to quantify the risk of where people live and drive. Also built some aerial imagery models. During that time I received my MS in Data Science from <a href="https://www.wpi.edu">Worcester Polytechnic Institute</a>.  
-                </p>
-                <p style="text-align:center">
-                  <a class="lp" href="mailto:dcher95@gmail.com">Email</a>
-                  <a class="lp" href="data/DanCher_CV.pdf">CV</a>
-                  <a class="lp" href="https://scholar.google.com/citations?user=nLSRz7QAAAAJ&hl=en">Google Scholar</a>
-                  <a class="lp" href="https://www.linkedin.com/in/cherdaniel/">LinkedIn</a>
-                </p>
-              </td>
-              <td style="padding:2.5%;width:37%;max-width:37%">
-                <a href="images/dc.jpg"><img style="width:100%;max-width:100%;object-fit: cover; border-radius: 50%;" alt="profile photo" src="images/dc.jpg" class="hoverZoomLink"></a>
-              </td>
-            </tr>
-          </tbody></table>
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-              <tr>
-              <td style="padding:20px;width:100%;vertical-align:middle">
-                <h2>Research</h2>
-                <p>
-                  I am interested in computer vision, multi-modal modeling and its applications to geospatial problems. My work has focused on  satellite image synthesis and multimodal representation learning for geospatial and ecological problems.
-                </p>
-              </td>
-            </tr>
-          </tbody></table>
-          <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
-            <!-- ===== Chronosphere ===== -->
-            <tr>
-              <td style="padding:20px;width:25%;vertical-align:middle">
-                <div class="one">
-                  <div class="two" id='chronosphere_image'>
-                  <source src="images/chronosphere.png"></div>
-                  <img src='images/chronosphere.png' width="95%" style="padding-top: 35px;">
-                </div>
-              </td>
-              <td style="padding:20px;width:75%;vertical-align:middle">
-                <a href="https://arxiv.org/abs/2609.21872">
-                  <span class="papertitle">Chronosphere: Space-Time Tessellation of Local Climate Experts</span>
-                </a>
-                <br>
-                <strong>Dan Cher</strong>,
-                <a href="https://ericx003.github.io/">Eric Xing</a>,
-                <a href="">Kexing Li</a>,
-                <a href="https://brian-j-wei.github.io/">Brian Wei</a>,
-                <a href="https://isaac.earth/">Isaac Corley</a>,
-                <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
-                <br>
-                <em>Under Review</em>, 2026
-                <br>
-                <a class="lp" href="https://arxiv.org/abs/2609.21872">arXiv</a>
-                <p>A spatio-temporal neural field for climate that pairs an adaptive tessellation of learnable sites on the spacetime torus with a shared bank of local basis functions, so both where capacity is placed and how much detail each region carries adapt to the data. Matches or leads state-of-the-art location encoders, with the largest gains under spatial and temporal transfer.</p>
-              </td>
-            </tr>
-            <!-- ===== TTE ===== -->
-            <tr>
-              <td style="padding:20px;width:25%;vertical-align:middle">
-                <div class="one">
-                  <div class="two" id='tte_image'>
-                  <source src="images/tte.png"></div>
-                  <img src='images/tte.png' width="95%" style="padding-top: 35px;">
-                </div>
-              </td>
-              <td style="padding:20px;width:75%;vertical-align:middle">
-                <a href="TTE/index.html">
-                  <span class="papertitle">Tessellating the Earth: Learnable Spherical Voronoi Partitions for Location Encoding</span>
-                </a>
-                <br>
-                <strong>Dan Cher</strong>,
-                <a href="https://1hamzaiqbal.github.io/index.html">Hamza Iqbal</a>,
-                <a href="https://ericx003.github.io/">Eric Xing</a>,
-                <a href="https://brian-j-wei.github.io/">Brian Wei</a>,
-                <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
-                <br>
-                <em>ECCV</em>, 2026
-                <br>
-                <a class="lp" href="https://eccv.ecva.net/virtual/2026/poster/5452">Paper</a>
-                <a class="lp" href="TTE/index.html">Project Page</a>
-                <a class="lp" href="https://arxiv.org/abs/2606.27514">arXiv</a>
-                <a class="lp" href="https://github.com/mvrl/TTE">Code</a>
-                <p>A location encoder that replaces fixed bases (e.g., spherical harmonics) with a learnable Spherical Voronoi partition of the sphere, concentrating capacity where the world is complex; global semantic tokens share concepts across distant sites. New state of the art for location encoders.</p>
-              </td>
-            </tr>
-            <!-- ===== TerraDiT-Omega ===== -->
-            <tr>
-              <td style="padding:20px;width:25%;vertical-align:middle">
-                <div class="one">
-                  <div class="two" id='terradit_omega_image'>
-                  <source src="images/terradit_omega.png"></div>
-                  <img src='images/terradit_omega.png' width="95%" style="padding-top: 35px;">
-                </div>
-              </td>
-              <td style="padding:20px;width:75%;vertical-align:middle">
-                <a href="https://brian-j-wei.github.io/geodit-omega/">
-                  <span class="papertitle">TerraDiT-&Omega;: Unified Spatial Control for Satellite Image Synthesis with Any Geospatial Primitive</span>
-                </a>
-                <br>
-                <a href="https://brian-j-wei.github.io/">Brian Wei*</a>,
-                <a href="https://vishu26.github.io/">Srikumar Sastry*</a>,
-                <strong>Dan Cher*</strong>,
-                <a href="https://ericx003.github.io/">Eric Xing</a>,
-                <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
-                <br>
-                <em>ECCV</em>, 2026
-                <br>
-                <a class="lp" href="https://eccv.ecva.net/virtual/2026/poster/4512">Paper</a>
-                <a class="lp" href="https://brian-j-wei.github.io/geodit-omega/">Project Page</a>
-                <a class="lp" href="https://github.com/mvrl/TerraDiT">Code</a>
-                <a class="lp" href="https://arxiv.org/abs/2606.31029">arXiv</a>
-                <p>Generalizes point-conditioned control to any geospatial primitive — points, bounding boxes, polylines, and polygons — through Geometry-Aware Local Attention (GALA).</p>
-              </td>
-            </tr>
-            <!-- ===== Genesis ===== -->
-            <tr>
-              <td style="padding:20px;width:25%;vertical-align:middle">
-                <div class="one">
-                  <div class="two" id='genesis_image'>
-                  <source src="images/genesis.png"></div>
-                  <img src='images/genesis.png' width="95%" style="padding-top: 35px;">
-                </div>
-              </td>
-              <td style="padding:20px;width:75%;vertical-align:middle">
-                <a href="https://subash-khanal.github.io/genesis/">
-                  <span class="papertitle">Genesis: A Generative Engine for Hierarchical Satellite Image Synthesis</span>
-                </a>
-                <br>
-                <a href="https://subash-khanal.github.io/">Subash Khanal</a>,
-                <a href="">Yangzhi Cui</a>,
-                <strong>Dan Cher</strong>,
-                <a href="https://ericx003.github.io/">Eric Xing</a>,
-                <a href="https://brian-j-wei.github.io/">Brian Wei</a>,
-                <a href="https://vishu26.github.io/">Srikumar Sastry</a>,
-                <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
-                <br>
-                <em>ACM SIGSPATIAL</em>, 2026 <strong class="award">(Oral Presentation)</strong>
-                <br>
-                <a class="lp" href="https://subash-khanal.github.io/genesis/">Project Page</a>
-                <a class="lp" href="https://arxiv.org/abs/2609.02683">arXiv</a>
-                <p>Grows a complete, zoomable satellite image pyramid from a handful of seed tiles, using flow-matching operators for super-resolution and outpainting that stay consistent across zoom levels.</p>
-              </td>
-            </tr>
-            <!-- ===== TerraDiT ===== -->
-            <tr>
-              <td style="padding:20px;width:25%;vertical-align:middle">
-                <div class="one">
-                  <div class="two" id='terradit_image'>
-                  <source src="images/terradit.jpg"></div>
-                  <img src='images/terradit.jpg' width="95%" style="padding-top: 35px;">
-                </div>
-              </td>
-              <td style="padding:20px;width:75%;vertical-align:middle">
-                <a href="https://arxiv.org/abs/2603.02172">
-                  <span class="papertitle">TerraDiT: Point-Conditioned Diffusion Transformer for Satellite Image Synthesis</span>
-                </a>
-                <br>
-                <a href="https://vishu26.github.io/">Srikumar Sastry*</a>,
-                <strong>Dan Cher*</strong>,
-                <a href="https://brian-j-wei.github.io/">Brian Wei*</a>,
-                <a href="https://sites.wustl.edu/aayush/">Aayush Dhakal</a>,
-                <a href="https://subash-khanal.github.io/">Subash Khanal</a>,
-                <a href="">Dev Gupta</a>,
-                <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
-                <br>
-                <em>ECCVW (TerraBytes II)</em>, 2026 <strong class="award">(Best Paper Award, Oral Presentation)</strong>
-                <br>
-                <a class="lp" href="https://arxiv.org/abs/2603.02172">arXiv</a>
-                <a class="lp" href="https://github.com/mvrl/TerraDiT">Code</a>
-                <p>Generates satellite imagery conditioned on point queries — spatial points paired with textual descriptions — enabling precise, annotation-efficient control without dense maps.</p>
-              </td>
-            </tr>
-            <!-- ===== IGARSS hierarchical search ===== -->
-            <tr>
-              <td style="padding:20px;width:25%;vertical-align:middle">
-                <div class="one">
-                  <div class="two" id='geodive_image'>
-                  <source src="images/geodive.png"></div>
-                  <img src='images/geodive.png' width="95%" style="padding-top: 35px;">
-                </div>
-              </td>
-              <td style="padding:20px;width:75%;vertical-align:middle">
-                <span class="papertitle">Efficient Hierarchical Search for Scalable Retrieval in Global Remote Sensing Imagery</span>
-                <br>
-                <strong>Dan Cher</strong>,
-                <a href="">Pranavi Kolouju</a>,
-                <a href="https://ericx003.github.io/">Eric Xing</a>,
-                <a href="">Robert Pless</a>,
-                <a href="">Abby Stylianou</a>,
-                <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
-                <br>
-                <em>IGARSS</em>, 2026 <strong class="award">(Oral Presentation)</strong>
-              </td>
-            </tr>
-            <!-- ===== VectorSynth ===== -->
-            <tr>
-              <td style="padding:20px;width:25%;vertical-align:middle">
-                <div class="one">
-                  <div class="two" id='vectorsynth_image'>
-                  <source src="images/vectorsynth.png"></div>
-                  <img src='images/vectorsynth.png' width="95%" style="padding-top: 35px;">
-                </div>
-              </td>
-              <td style="padding:20px;width:75%;vertical-align:middle">
-                <a href="https://arxiv.org/pdf/2511.07744">
-                  <span class="papertitle">VectorSynth: Fine-Grained Satellite Image Synthesis with Structured Semantics</span>
-                </a>
-                <br>
-                <strong>Dan Cher*</strong>,
-                <a href="https://brian-j-wei.github.io/">Brian Wei*</a>,
-                <a href="https://vishu26.github.io/">Srikumar Sastry</a>,
-                <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
-                <br>
-                <em>WACV</em>, 2026
-                <br>
-                <a class="lp" href="VectorSynth/index.html">Project Page</a>
-                <a class="lp" href="https://github.com/mvrl/VectorSynth">Code</a>
-                <a class="lp" href="https://arxiv.org/abs/2511.07744">arXiv</a>
-                <p>We introduce VectorSynth, a diffusion-based model that generates pixel-accurate satellite imagery from polygonal geographic annotations with semantic attributes, enabling spatially grounded, geometry- and language-guided image synthesis and editing with superior semantic and structural fidelity.</p>
-              </td>
-            </tr>
-            <!-- ===== ProM3E ===== -->
-            <tr>
-              <td style="padding:20px;width:25%;vertical-align:middle">
-                <div class="one">
-                  <div class="two" id='prom3e_image'>
-                  <source src="images/prom3e_overview.jpg"></div>
-                  <img src="images/prom3e_overview.jpg" width="95%" style="padding-top: 35px;">
-                </div>
-              </td>
-              <td style="padding:20px;width:75%;vertical-align:middle">
-                <a href="https://arxiv.org/pdf/2511.02946">
-                  <span class="papertitle">ProM3E: Probabilistic Masked MultiModal Embedding Model for Ecology</span>
-                </a>
-                <br>
-                <a href="https://vishu26.github.io/">Srikumar Sastry</a>,
-                <a href="https://subash-khanal.github.io/">Subash Khanal</a>,
-                <a href="https://sites.wustl.edu/aayush/">Aayush Dhakal</a>,
-                <a href="">Jiayu Lin</a>,
-                <strong>Dan Cher</strong>,
-                <a href="">Phoenix Jarosz</a>,
-                <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
-                <br>
-                <em>CVPR</em>, 2026
-                <br>
-                <a class="lp" href="https://arxiv.org/abs/2511.02946">arXiv</a>
-                <p>We introduce ProM3E, a probabilistic masked multimodal embedding model that enables any-to-any modality generation, fusion feasibility analysis, and superior cross-modal retrieval and representation learning through masked modality reconstruction in the embedding space.</p>
-              </td>
-            </tr>
-          </tbody></table>
-        </td>
-      </tr>
-    </table>
+    <nav class="site-nav">
+      <div class="site-nav-inner">
+        <a href="#about">About</a>
+        <a href="#updates">Updates</a>
+        <a href="#research">Research</a>
+        <a href="#publications">Publications</a>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fas fa-moon" aria-hidden="true"></i></button>
+      </div>
+    </nav>
+
+    <main class="page">
+
+      <!-- ================= About ================= -->
+      <section id="about" class="intro">
+        <div class="intro-text">
+          <h1 class="name">Dan Cher</h1>
+          <p>I'm a PhD candidate at <a href="https://washu.edu/">Washington University</a> in Computational Data Sciences, where I have the honor of being an <a href="https://ai-access.wustl.edu">AI-ACCESS</a> and <a href="https://provost.washu.edu/vpge/fellowships-funding-and-support/the-ann-w-and-spencer-t-olin-chancellors-fellowship/">Olin Chancellor's</a> fellow. I'm working in the <a href="https://mvrl.cse.wustl.edu/">Multimodal Vision Research Laboratory</a> led by <a href="https://jacobsn.github.io/">Dr. Nathan Jacobs</a>.
+          </p>
+          <p>
+            Prior to the PhD, I worked as a Data Scientist (7 YoE) tackling geospatial problems focusing on using machine learning to quantify the risk of where people live and drive. Also built some aerial imagery models. During that time I received my MS in Data Science from <a href="https://www.wpi.edu">Worcester Polytechnic Institute</a>.
+          </p>
+          <div class="btn-row btn-row-center">
+            <a class="btn" href="mailto:dcher95@gmail.com"><i class="fas fa-envelope" aria-hidden="true"></i> Email</a>
+            <a class="btn" href="data/DanCher_CV.pdf"><i class="fas fa-file-alt" aria-hidden="true"></i> CV</a>
+            <a class="btn" href="https://scholar.google.com/citations?user=nLSRz7QAAAAJ&hl=en"><i class="ai ai-google-scholar" aria-hidden="true"></i> Scholar</a>
+            <a class="btn" href="https://www.linkedin.com/in/cherdaniel/"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a>
+          </div>
+        </div>
+        <a class="intro-photo" href="images/dc.jpg"><img width="564" height="564" alt="profile photo" src="images/dc.jpg"></a>
+      </section>
+
+      <!-- ================= Updates =================
+           Newest first. One short sentence per item. A link to #pub-<id>
+           opens that paper's card further down this page. -->
+      <section id="updates">
+        <h2>Updates</h2>
+        <ul class="timeline">
+            <li>
+              <span class="timeline-date">Dec 2026</span>
+              <span class="timeline-text"><a href="#pub-quasi">QuASI</a> accepted to AAAI 2027.</span>
+            </li>
+            <li>
+              <span class="timeline-date">Nov 2026</span>
+              <span class="timeline-text"><a href="https://brian-j-wei.github.io/dig/index.html">X Marks the Spot</a> is on <a href="https://arxiv.org/abs/2611.13180">arXiv</a>.</span>
+            </li>
+            <li>
+              <span class="timeline-date">Nov 2026</span>
+              <span class="timeline-text"><a href="#pub-geodive">GeoDIVE</a> accepted to WACV 2027, and now on <a href="https://arxiv.org/abs/2611.05697">arXiv</a>.</span>
+            </li>
+            <li>
+              <span class="timeline-date">Sep 2026</span>
+              <span class="timeline-text"><a href="https://vishu26.github.io/terradit/index.html">TerraDiT</a> won the Best Paper Award at the TerraBytes II workshop, ECCV 2026.</span>
+            </li>
+            <li>
+              <span class="timeline-date">Sep 2026</span>
+              <span class="timeline-text"><a href="https://subash-khanal.github.io/genesis/">Genesis</a> accepted to SIGSPATIAL 2026 as an oral.</span>
+            </li>
+            <li>
+              <span class="timeline-date">Sep 2026</span>
+              <span class="timeline-text"><a href="#pub-chronosphere">Chronosphere</a> is on <a href="https://arxiv.org/abs/2609.21872">arXiv</a>.</span>
+            </li>
+            <li>
+              <span class="timeline-date">Jun 2026</span>
+              <span class="timeline-text"><a href="TTE/index.html">TTE</a> and <a href="https://brian-j-wei.github.io/terradit-omega/index.html">TerraDiT-&Omega;</a> accepted to ECCV 2026.</span>
+            </li>
+            <li>
+              <span class="timeline-date">Feb 2026</span>
+              <span class="timeline-text"><a href="#pub-prom3e">ProM3E</a> accepted to CVPR 2026.</span>
+            </li>
+            <li>
+              <span class="timeline-date">Nov 2025</span>
+              <span class="timeline-text"><a href="VectorSynth/index.html">VectorSynth</a> accepted to WACV 2026.</span>
+            </li>
+        </ul>
+      </section>
+
+      <!-- ================= Research =================
+           One card per theme. "See related publications" filters the list
+           below by the card's data-topic. -->
+      <section id="research">
+        <h2>Research</h2>
+        <div class="research-grid">
+            <article class="research-card">
+              <div class="research-visual">
+                <img src="images/tte.png" alt="TTE: the globe tessellated into learned Voronoi cells" loading="lazy">
+              </div>
+              <div class="research-body">
+                <h3>Earth Representations</h3>
+                <p>Where and when something happens shapes what we should expect to find there. I build encoders that turn coordinates and timestamps into learned representations, replacing fixed bases with adaptive tessellations that place capacity where the world is complex, and I apply them to climate, ecology and image geolocalization.</p>
+                <a class="research-link" href="#publications" data-topic="earth">See related publications <span aria-hidden="true">&rarr;</span></a>
+              </div>
+            </article>
+            <article class="research-card">
+              <div class="research-visual">
+                <img src="images/terradit_omega.png" alt="TerraDiT-Omega: satellite imagery prompted with geospatial primitives" loading="lazy">
+              </div>
+              <div class="research-body">
+                <h3>Controllable Satellite Image Synthesis</h3>
+                <p>Satellite imagery is governed by the geometry on the ground. I work on diffusion models that can be prompted with any geospatial primitive, from polygons and polylines to boxes and points, so that generated imagery is spatially precise enough to serve as training data and can grow into whole zoomable maps.</p>
+                <a class="research-link" href="#publications" data-topic="synthesis">See related publications <span aria-hidden="true">&rarr;</span></a>
+              </div>
+            </article>
+            <article class="research-card">
+              <div class="research-visual">
+                <img src="images/geodive.png" alt="GeoDIVE: descending a multiresolution satellite image hierarchy" loading="lazy">
+              </div>
+              <div class="research-body">
+                <h3>Searching the Planet Efficiently</h3>
+                <p>Embedding every tile of a global image archive is rarely affordable. I study retrieval methods that decide where to look before paying to compute, whether by descending multiresolution imagery as a hierarchy or by scoring each query over only the embedding dimensions that matter to it.</p>
+                <a class="research-link" href="#publications" data-topic="search">See related publications <span aria-hidden="true">&rarr;</span></a>
+              </div>
+            </article>
+        </div>
+      </section>
+
+      <!-- ================= Publications =================
+           Newest first. class="pub pub-selected" puts a paper in the Selected
+           view; data-topics (earth, synthesis, search) drives the topic chips. -->
+      <section id="publications" class="show-selected">
+        <div class="pub-head">
+          <h2>Publications</h2>
+          <div class="pub-toggle" role="group" aria-label="Show publications">
+            <button type="button" class="pub-toggle-btn" data-filter="selected" aria-pressed="true">Selected</button>
+            <button type="button" class="pub-toggle-btn" data-filter="all" aria-pressed="false">All</button>
+          </div>
+        </div>
+        <div class="pub-topics" role="group" aria-label="Filter publications by topic">
+            <button type="button" class="pub-topic" data-topic="earth" aria-pressed="false">Earth Representations</button>
+            <button type="button" class="pub-topic" data-topic="synthesis" aria-pressed="false">Satellite Image Synthesis</button>
+            <button type="button" class="pub-topic" data-topic="search" aria-pressed="false">Retrieval &amp; Search</button>
+            <button type="button" class="pub-topic-clear" hidden>&times; Show all</button>
+        </div>
+
+          <!-- ===== quasi ===== -->
+          <article class="pub" id="pub-quasi" data-topics="search">
+            <div class="pub-teaser">
+              <img src="images/quasi.png" alt="QuASI compared with dense retrieval, Matryoshka representations and sparse coding" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <span class="papertitle">QuASI: Query-Adaptive Sparse Indexing for Search</span>
+              <div class="pub-authors">
+              <a href="https://ericx003.github.io/">Eric Xing</a>,
+              Vincent Li,
+              <strong>Dan Cher</strong>,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>AAAI Conference on Artificial Intelligence 2027</em> <b>(AAAI&rsquo;27)</b></div>
+              <div class="btn-row">
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-quasi"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">Speeds up retrieval by scoring candidates with a sparse inner product over a query-dependent subset of embedding dimensions, while the stored embeddings stay fully dense. Trained end to end, it outperforms sparse, truncated and dense baselines on four text-image search benchmarks.</p>
+              <pre id="bibtex-quasi" hidden>@inproceedings{xing2027quasi,
+  title     = {QuASI: Query-Adaptive Sparse Indexing for Search},
+  author    = {Xing, Eric and Li, Vincent and Cher, Dan and Jacobs, Nathan},
+  booktitle = {AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</pre>
+            </div>
+          </article>
+          <!-- ===== xmarks ===== -->
+          <article class="pub" id="pub-xmarks" data-topics="earth">
+            <div class="pub-teaser">
+              <img src="images/xmarks.png" alt="DIG diffuses noise in a location representation space into a geolocation, then decodes it to coordinates" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="https://brian-j-wei.github.io/dig/index.html"><span class="papertitle">X Marks the Spot: Diffusion for Image Geolocalization with Location Representations</span></a>
+              <div class="pub-authors">
+              <a href="https://brian-j-wei.github.io/">Brian Wei</a>,
+              <a href="https://leohsuprogramminglab.github.io/">Leo Hsu</a>,
+              <a href="https://humblegamer.github.io/">Tianyi Gao</a>,
+              <strong>Dan Cher</strong>,
+              <a href="https://ericx003.github.io/">Eric Xing</a>,
+              <a href="https://danni-beaulieu.github.io/">Danni Beaulieu</a>,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>arXiv preprint</em></div>
+              <div class="btn-row">
+              <a class="btn" href="https://brian-j-wei.github.io/dig/index.html"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>
+              <a class="btn" href="https://arxiv.org/abs/2611.13180"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-xmarks"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">DIG predicts where a photo was taken by diffusing in the representation space of a pretrained location encoder and then decoding the result to coordinates. It is the first generative geolocalization model to outperform retrieval-based methods.</p>
+              <pre id="bibtex-xmarks" hidden>@article{wei2026dig,
+  title     = {X Marks the Spot: Diffusion for Image Geolocalization with Location Representations},
+  author    = {Wei, Brian and Hsu, Chih-Chuan and Gao, Tianyi and Cher, Daniel and Xing, Eric and Beaulieu, Danielle and Jacobs, Nathan},
+  journal   = {arXiv preprint arXiv:2611.13180},
+  year      = {2026}
+}</pre>
+            </div>
+          </article>
+          <!-- ===== geodive ===== -->
+          <article class="pub pub-selected" id="pub-geodive" data-topics="search">
+            <div class="pub-teaser">
+              <img src="images/geodive.png" alt="GeoDIVE descends a multiresolution satellite image hierarchy to find a query" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="https://arxiv.org/abs/2611.05697"><span class="papertitle">GeoDIVE: Geospatial Descent Informed by Value Estimation</span></a>
+              <div class="pub-authors">
+              <a href="https://1hamzaiqbal.github.io/">Hamza Iqbal</a>*,
+              <strong>Dan Cher</strong>*,
+              <a href="https://ericx003.github.io/">Eric Xing</a>,
+              Pranavi Kolouju,
+              Abby Stylianou,
+              Robert Pless,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>IEEE/CVF Winter Conference on Applications of Computer Vision 2027</em> <b>(WACV&rsquo;27)</b></div>
+              <div class="btn-row">
+              <a class="btn" href="https://arxiv.org/abs/2611.05697"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-geodive"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">Treats a multiresolution satellite image gallery as a forest and descends it best-first, using a lightweight model to estimate the best match hidden beneath each tile. It matches exhaustive search at 10% of the encoding cost for image queries.</p>
+              <pre id="bibtex-geodive" hidden>@inproceedings{iqbal2027geodive,
+  title     = {GeoDIVE: Geospatial Descent Informed by Value Estimation},
+  author    = {Iqbal, Hamza and Cher, Dan and Xing, Eric and Kolouju, Pranavi and Stylianou, Abby and Pless, Robert and Jacobs, Nathan},
+  booktitle = {IEEE/CVF Winter Conference on Applications of Computer Vision},
+  year      = {2027}
+}</pre>
+            </div>
+          </article>
+          <!-- ===== chronosphere ===== -->
+          <article class="pub pub-selected" id="pub-chronosphere" data-topics="earth">
+            <div class="pub-teaser">
+              <img src="images/chronosphere.png" alt="Chronosphere: an adaptive tessellation of space and time" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="https://arxiv.org/abs/2609.21872"><span class="papertitle">Chronosphere: Space-Time Tessellation of Local Climate Experts</span></a>
+              <div class="pub-authors">
+              <strong>Dan Cher</strong>,
+              <a href="https://ericx003.github.io/">Eric Xing</a>,
+              <a href="https://github.com/lkxariana">Kexing Li</a>,
+              <a href="https://brian-j-wei.github.io/">Brian Wei</a>,
+              <a href="https://isaac.earth/">Isaac Corley</a>,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>arXiv preprint</em></div>
+              <div class="btn-row">
+              <a class="btn" href="https://arxiv.org/abs/2609.21872"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-chronosphere"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">A spatio-temporal neural field for climate that pairs an adaptive tessellation of learnable sites on the spacetime torus with a shared bank of local basis functions, so both where capacity is placed and how much detail each region carries adapt to the data. Matches or leads state-of-the-art location encoders, with the largest gains under spatial and temporal transfer.</p>
+              <pre id="bibtex-chronosphere" hidden>@article{cher2026chronosphere,
+  title     = {Chronosphere: Space-Time Tessellation of Local Climate Experts},
+  author    = {Cher, Daniel and Xing, Eric and Li, Kexing and Wei, Brian and Corley, Isaac and Jacobs, Nathan},
+  journal   = {arXiv preprint arXiv:2609.21872},
+  year      = {2026}
+}</pre>
+            </div>
+          </article>
+          <!-- ===== tte ===== -->
+          <article class="pub pub-selected" id="pub-tte" data-topics="earth">
+            <div class="pub-teaser is-square">
+              <img src="images/tte.png" alt="TTE: the globe tessellated into learned Voronoi cells" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="TTE/index.html"><span class="papertitle">Tessellating the Earth: Learnable Spherical Voronoi Partitions for Location Encoding</span></a>
+              <div class="pub-authors">
+              <strong>Dan Cher</strong>,
+              <a href="https://1hamzaiqbal.github.io/">Hamza Iqbal</a>,
+              <a href="https://ericx003.github.io/">Eric Xing</a>,
+              <a href="https://brian-j-wei.github.io/">Brian Wei</a>,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>European Conference on Computer Vision 2026</em> <b>(ECCV&rsquo;26)</b></div>
+              <div class="btn-row">
+              <a class="btn" href="TTE/index.html"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>
+              <a class="btn" href="https://eccv.ecva.net/virtual/2026/poster/5452"><i class="fas fa-file-pdf" aria-hidden="true"></i> Paper</a>
+              <a class="btn" href="https://arxiv.org/abs/2606.27514"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <a class="btn" href="https://github.com/mvrl/TTE"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+              <a class="btn" href="https://huggingface.co/MVRL/TTE">&#129303; Models</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-tte"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">A location encoder that replaces fixed bases (e.g., spherical harmonics) with a learnable Spherical Voronoi partition of the sphere, concentrating capacity where the world is complex; global semantic tokens share concepts across distant sites. New state of the art for location encoders.</p>
+              <pre id="bibtex-tte" hidden>@inproceedings{cher2026tte,
+  title     = {Tessellating the Earth: Learnable Spherical Voronoi Partitions for Location Encoding},
+  author    = {Cher, Daniel and Iqbal, Hamza and Xing, Eric and Wei, Brian and Jacobs, Nathan},
+  booktitle = {European Conference on Computer Vision},
+  year      = {2026}
+}</pre>
+            </div>
+          </article>
+          <!-- ===== terradit-omega ===== -->
+          <article class="pub pub-selected" id="pub-terradit-omega" data-topics="synthesis">
+            <div class="pub-teaser">
+              <img src="images/terradit_omega.png" alt="TerraDiT-Omega: satellite image synthesis prompted with points, boxes, polylines and polygons" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="https://brian-j-wei.github.io/terradit-omega/index.html"><span class="papertitle">TerraDiT-&Omega;: Unified Spatial Control for Satellite Image Synthesis with Any Geospatial Primitive</span></a>
+              <div class="pub-authors">
+              <a href="https://brian-j-wei.github.io/">Brian Wei</a>*,
+              <a href="https://vishu26.github.io/">Srikumar Sastry</a>*,
+              <strong>Dan Cher</strong>*,
+              <a href="https://ericx003.github.io/">Eric Xing</a>,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>European Conference on Computer Vision 2026</em> <b>(ECCV&rsquo;26)</b></div>
+              <div class="btn-row">
+              <a class="btn" href="https://brian-j-wei.github.io/terradit-omega/index.html"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>
+              <a class="btn" href="https://eccv.ecva.net/virtual/2026/poster/4512"><i class="fas fa-file-pdf" aria-hidden="true"></i> Paper</a>
+              <a class="btn" href="https://arxiv.org/abs/2606.31029"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <a class="btn" href="https://github.com/mvrl/TerraDiT"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+              <a class="btn" href="https://huggingface.co/MVRL/TerraDiT">&#129303; Models</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-terradit-omega"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">Generalizes point-conditioned control to any geospatial primitive &mdash; points, bounding boxes, polylines, and polygons &mdash; through Geometry-Aware Local Attention (GALA).</p>
+              <pre id="bibtex-terradit-omega" hidden>@inproceedings{wei2026terraditomega,
+  title     = {TerraDiT-$\Omega$: Unified Spatial Control for Satellite Image Synthesis with Any Geospatial Primitive},
+  author    = {Wei, Brian and Sastry, Srikumar and Cher, Daniel and Xing, Eric and Jacobs, Nathan},
+  booktitle = {European Conference on Computer Vision},
+  year      = {2026}
+}</pre>
+            </div>
+          </article>
+          <!-- ===== genesis ===== -->
+          <article class="pub" id="pub-genesis" data-topics="synthesis">
+            <div class="pub-teaser">
+              <img src="images/genesis.png" alt="Genesis grows a zoomable satellite image pyramid from seed tiles" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="https://subash-khanal.github.io/genesis/"><span class="papertitle">Genesis: A Generative Engine for Hierarchical Satellite Image Synthesis</span></a>
+              <div class="pub-authors">
+              <a href="https://subash-khanal.github.io/">Subash Khanal</a>,
+              <a href="https://www.linkedin.com/in/yangzhi-cui/">Yangzhi Cui</a>,
+              <strong>Dan Cher</strong>,
+              <a href="https://ericx003.github.io/">Eric Xing</a>,
+              <a href="https://brian-j-wei.github.io/">Brian Wei</a>,
+              <a href="https://vishu26.github.io/">Srikumar Sastry</a>,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>34th ACM SIGSPATIAL International Conference on Advances in Geographic Information Systems</em> <b>(SIGSPATIAL&rsquo;26)</b> <span class="award">(Oral)</span></div>
+              <div class="btn-row">
+              <a class="btn" href="https://subash-khanal.github.io/genesis/"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>
+              <a class="btn" href="https://arxiv.org/abs/2609.02683"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <a class="btn" href="https://github.com/mvrl/genesis"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+              <a class="btn" href="https://huggingface.co/MVRL/genesis">&#129303; Models</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-genesis"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">Grows a complete, zoomable satellite image pyramid from a handful of seed tiles, using flow-matching operators for super-resolution and outpainting that stay consistent across zoom levels.</p>
+              <pre id="bibtex-genesis" hidden>@inproceedings{khanal2026genesis,
+  title     = {Genesis: A Generative Engine for Hierarchical Satellite Image Synthesis},
+  author    = {Khanal, Subash and Cui, Yangzhi and Cher, Daniel and Xing, Eric and Wei, Brian and Sastry, Srikumar and Jacobs, Nathan},
+  booktitle = {ACM SIGSPATIAL International Conference on Advances in Geographic Information Systems},
+  year      = {2026}
+}</pre>
+            </div>
+          </article>
+          <!-- ===== terradit ===== -->
+          <article class="pub pub-selected" id="pub-terradit" data-topics="synthesis">
+            <div class="pub-teaser">
+              <img src="images/terradit.jpg" alt="TerraDiT: satellite image synthesis conditioned on point queries" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="https://vishu26.github.io/terradit/index.html"><span class="papertitle">TerraDiT: Point-Conditioned Diffusion Transformer for Satellite Image Synthesis</span></a>
+              <div class="pub-authors">
+              <a href="https://vishu26.github.io/">Srikumar Sastry</a>*,
+              <strong>Dan Cher</strong>*,
+              <a href="https://brian-j-wei.github.io/">Brian Wei</a>*,
+              <a href="https://sites.wustl.edu/aayush/">Aayush Dhakal</a>,
+              <a href="https://subash-khanal.github.io/">Subash Khanal</a>,
+              <a href="https://splashing23.github.io/">Dev Gupta</a>,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>TerraBytes II Workshop, European Conference on Computer Vision 2026</em> <b>(ECCVW&rsquo;26)</b> <span class="award">(Best Paper Award, Oral)</span></div>
+              <div class="btn-row">
+              <a class="btn" href="https://vishu26.github.io/terradit/index.html"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>
+              <a class="btn" href="https://arxiv.org/abs/2603.02172"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <a class="btn" href="https://github.com/mvrl/TerraDiT"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+              <a class="btn" href="https://huggingface.co/MVRL/TerraDiT">&#129303; Models</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-terradit"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">Generates satellite imagery conditioned on point queries &mdash; spatial points paired with textual descriptions &mdash; enabling precise, annotation-efficient control without dense maps.</p>
+              <pre id="bibtex-terradit" hidden>@inproceedings{sastry2026terradit,
+  title     = {TerraDiT: Point-Conditioned Diffusion Transformer for Satellite Image Synthesis},
+  author    = {Sastry, Srikumar and Cher, Dan and Wei, Brian and Dhakal, Aayush and Khanal, Subash and Gupta, Dev and Jacobs, Nathan},
+  booktitle = {TerraBytes II Workshop, European Conference on Computer Vision},
+  year      = {2026}
+}</pre>
+            </div>
+          </article>
+          <!-- ===== vectorsynth ===== -->
+          <article class="pub pub-selected" id="pub-vectorsynth" data-topics="synthesis">
+            <div class="pub-teaser">
+              <img src="images/vectorsynth.png" alt="VectorSynth: satellite imagery generated from polygon annotations" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="VectorSynth/index.html"><span class="papertitle">VectorSynth: Fine-Grained Satellite Image Synthesis with Structured Semantics</span></a>
+              <div class="pub-authors">
+              <strong>Dan Cher</strong>*,
+              <a href="https://brian-j-wei.github.io/">Brian Wei</a>*,
+              <a href="https://vishu26.github.io/">Srikumar Sastry</a>,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>IEEE/CVF Winter Conference on Applications of Computer Vision 2026</em> <b>(WACV&rsquo;26)</b></div>
+              <div class="btn-row">
+              <a class="btn" href="VectorSynth/index.html"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>
+              <a class="btn" href="https://arxiv.org/abs/2511.07744"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <a class="btn" href="https://github.com/mvrl/VectorSynth"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+              <a class="btn" href="https://huggingface.co/collections/MVRL/vectorsynth">&#129303; Models</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-vectorsynth"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">We introduce VectorSynth, a diffusion-based model that generates pixel-accurate satellite imagery from polygonal geographic annotations with semantic attributes, enabling spatially grounded, geometry- and language-guided image synthesis and editing with superior semantic and structural fidelity.</p>
+              <pre id="bibtex-vectorsynth" hidden>@inproceedings{cher2026vectorsynth,
+  title     = {VectorSynth: Fine-Grained Satellite Image Synthesis with Structured Semantics},
+  author    = {Cher, Daniel and Wei, Brian and Sastry, Srikumar and Jacobs, Nathan},
+  booktitle = {IEEE/CVF Winter Conference on Applications of Computer Vision},
+  year      = {2026}
+}</pre>
+            </div>
+          </article>
+          <!-- ===== prom3e ===== -->
+          <article class="pub" id="pub-prom3e" data-topics="earth">
+            <div class="pub-teaser">
+              <img src="images/prom3e_overview.jpg" alt="ProM3E overview" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="https://arxiv.org/abs/2511.02946"><span class="papertitle">ProM3E: Probabilistic Masked MultiModal Embedding Model for Ecology</span></a>
+              <div class="pub-authors">
+              <a href="https://vishu26.github.io/">Srikumar Sastry</a>,
+              <a href="https://subash-khanal.github.io/">Subash Khanal</a>,
+              <a href="https://sites.wustl.edu/aayush/">Aayush Dhakal</a>,
+              Jiayu Lin,
+              <strong>Dan Cher</strong>,
+              Phoenix Jarosz,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>IEEE/CVF Conference on Computer Vision and Pattern Recognition 2026</em> <b>(CVPR&rsquo;26)</b></div>
+              <div class="btn-row">
+              <a class="btn" href="https://arxiv.org/abs/2511.02946"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <a class="btn" href="https://github.com/mvrl/ProM3E"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-prom3e"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">We introduce ProM3E, a probabilistic masked multimodal embedding model that enables any-to-any modality generation, fusion feasibility analysis, and superior cross-modal retrieval and representation learning through masked modality reconstruction in the embedding space.</p>
+              <pre id="bibtex-prom3e" hidden>@inproceedings{sastry2026prom3e,
+  title     = {ProM3E: Probabilistic Masked MultiModal Embedding Model for Ecology},
+  author    = {Sastry, Srikumar and Khanal, Subash and Dhakal, Aayush and Lin, Jiayu and Cher, Dan and Jarosz, Phoenix and Jacobs, Nathan},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  year      = {2026}
+}</pre>
+            </div>
+          </article>
+
+        <p class="equal-contrib-note">* denotes equal contribution.</p>
+      </section>
+
+      <footer class="site-footer">
+        Built on <a href="https://github.com/jonbarron/jonbarron_website">Jon Barron's template</a>, with a layout inspired by <a href="https://brian-j-wei.github.io/">Brian Wei's site</a>.
+      </footer>
+    </main>
+
+    <!-- BibTeX pop-up, filled from the hidden <pre> inside each paper card -->
+    <div class="bibtex-modal-overlay" id="bibtexModal" role="dialog" aria-modal="true" aria-label="BibTeX">
+      <div class="bibtex-modal">
+        <button class="btn bibtex-modal-copy" id="bibtexModalCopy" type="button">Copy</button>
+        <button class="bibtex-modal-close" id="bibtexModalClose" type="button" aria-label="Close">&times;</button>
+        <pre id="bibtexModalText"></pre>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // ---------- Light / dark toggle ----------
+        var root = document.documentElement;
+        var themeBtn = document.getElementById('themeToggle');
+        function isDark() {
+          var t = root.getAttribute('data-theme');
+          if (t) return t === 'dark';
+          return window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+        function paintThemeButton() {
+          var dark = isDark();
+          var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+          themeBtn.innerHTML = '<i class="fas ' + (dark ? 'fa-sun' : 'fa-moon') + '" aria-hidden="true"></i>';
+          themeBtn.setAttribute('aria-label', label);
+          themeBtn.title = label;
+        }
+        themeBtn.addEventListener('click', function () {
+          var next = isDark() ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          paintThemeButton();
+        });
+        paintThemeButton();
+
+        // ---------- Publications: Selected / All, and topic chips ----------
+        var section = document.getElementById('publications');
+        var pubs = Array.prototype.slice.call(section.querySelectorAll('.pub'));
+        var viewBtns = Array.prototype.slice.call(section.querySelectorAll('.pub-toggle-btn'));
+        var chips = Array.prototype.slice.call(section.querySelectorAll('.pub-topic'));
+        var clearBtn = section.querySelector('.pub-topic-clear');
+        var view = 'selected';   // 'selected' or 'all'
+        var topic = null;        // null, or one of the data-topic values
+
+        function render() {
+          section.classList.toggle('show-selected', view === 'selected');
+          viewBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.dataset.filter === view));
+          });
+          chips.forEach(function (c) {
+            c.setAttribute('aria-pressed', String(c.dataset.topic === topic));
+          });
+          clearBtn.hidden = !topic;
+          pubs.forEach(function (p) {
+            var show = view === 'selected'
+              ? p.classList.contains('pub-selected')
+              : (!topic || p.dataset.topics.split(' ').indexOf(topic) !== -1);
+            p.hidden = !show;
+          });
+        }
+        viewBtns.forEach(function (b) {
+          b.addEventListener('click', function () { view = b.dataset.filter; topic = null; render(); });
+        });
+        chips.forEach(function (c) {
+          c.addEventListener('click', function () {
+            topic = (topic === c.dataset.topic) ? null : c.dataset.topic;
+            render();
+          });
+        });
+        clearBtn.addEventListener('click', function () { topic = null; render(); });
+
+        // "See related publications" on a research card
+        Array.prototype.forEach.call(document.querySelectorAll('.research-link'), function (a) {
+          a.addEventListener('click', function () { view = 'all'; topic = a.dataset.topic; render(); });
+        });
+
+        // A link to #pub-<id> (from Updates, or a pasted URL) must first make that card visible
+        function reveal(hash) {
+          if (!hash || hash.indexOf('#pub-') !== 0) return;
+          var card = document.getElementById(hash.slice(1));
+          if (!card) return;
+          if (card.hidden) { view = 'all'; topic = null; render(); }
+          card.scrollIntoView();
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('a[href^="#pub-"]'), function (a) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            reveal(a.getAttribute('href'));
+            history.replaceState(null, '', a.getAttribute('href'));
+          });
+        });
+        render();
+        reveal(location.hash);
+
+        // ---------- BibTeX pop-up ----------
+        var modal = document.getElementById('bibtexModal');
+        var modalText = document.getElementById('bibtexModalText');
+        var copyBtn = document.getElementById('bibtexModalCopy');
+        function closeModal() { modal.classList.remove('open'); }
+        Array.prototype.forEach.call(document.querySelectorAll('.btn-bibtex'), function (b) {
+          b.addEventListener('click', function () {
+            modalText.textContent = document.getElementById(b.dataset.bibtex).textContent;
+            copyBtn.textContent = 'Copy';
+            modal.classList.add('open');
+          });
+        });
+        document.getElementById('bibtexModalClose').addEventListener('click', closeModal);
+        modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+        copyBtn.addEventListener('click', function () {
+          navigator.clipboard.writeText(modalText.textContent).then(function () {
+            copyBtn.textContent = 'Copied';
+          });
+        });
+      })();
+    </script>
   </body>
 </html>
