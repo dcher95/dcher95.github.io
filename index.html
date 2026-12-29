@@ -63,6 +63,7 @@
             <a class="btn" href="mailto:dcher95@gmail.com"><i class="fas fa-envelope" aria-hidden="true"></i> Email</a>
             <a class="btn" href="data/DanCher_CV.pdf"><i class="fas fa-file-alt" aria-hidden="true"></i> CV</a>
             <a class="btn" href="https://scholar.google.com/citations?user=nLSRz7QAAAAJ&hl=en"><i class="ai ai-google-scholar" aria-hidden="true"></i> Scholar</a>
+            <a class="btn" href="https://github.com/dcher95"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
             <a class="btn" href="https://www.linkedin.com/in/cherdaniel/"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a>
           </div>
         </div>
@@ -77,15 +78,15 @@
         <ul class="timeline">
             <li>
               <span class="timeline-date">Dec 2026</span>
+              <span class="timeline-text"><a href="PhenoMap/index.html">PhenoMap</a> and <a href="https://brian-j-wei.github.io/dig/">X Marks the Spot</a> accepted to ICLR 2027.</span>
+            </li>
+            <li>
+              <span class="timeline-date">Dec 2026</span>
               <span class="timeline-text"><a href="#pub-quasi">QuASI</a> accepted to AAAI 2027.</span>
             </li>
             <li>
               <span class="timeline-date">Nov 2026</span>
-              <span class="timeline-text"><a href="https://brian-j-wei.github.io/dig/index.html">X Marks the Spot</a> is on <a href="https://arxiv.org/abs/2611.13180">arXiv</a>.</span>
-            </li>
-            <li>
-              <span class="timeline-date">Nov 2026</span>
-              <span class="timeline-text"><a href="#pub-geodive">GeoDIVE</a> accepted to WACV 2027, and now on <a href="https://arxiv.org/abs/2611.05697">arXiv</a>.</span>
+              <span class="timeline-text"><a href="#pub-geodive">GeoDIVE</a> accepted to WACV 2027 as an oral.</span>
             </li>
             <li>
               <span class="timeline-date">Sep 2026</span>
@@ -94,10 +95,6 @@
             <li>
               <span class="timeline-date">Sep 2026</span>
               <span class="timeline-text"><a href="https://subash-khanal.github.io/genesis/">Genesis</a> accepted to SIGSPATIAL 2026 as an oral.</span>
-            </li>
-            <li>
-              <span class="timeline-date">Sep 2026</span>
-              <span class="timeline-text"><a href="#pub-chronosphere">Chronosphere</a> is on <a href="https://arxiv.org/abs/2609.21872">arXiv</a>.</span>
             </li>
             <li>
               <span class="timeline-date">Jun 2026</span>
@@ -171,6 +168,40 @@
             <button type="button" class="pub-topic-clear" hidden>&times; Show all</button>
         </div>
 
+          <!-- ===== phenomap ===== -->
+          <article class="pub pub-selected" id="pub-phenomap" data-topics="earth">
+            <div class="pub-teaser">
+              <img src="images/phenomap.png" alt="PhenoMap overcomes phenological bias in taxonomic foundation models by aligning plant imagery across budding, flowering, fruiting, and vegetative stages" loading="lazy">
+            </div>
+            <div class="pub-body">
+              <a href="PhenoMap/index.html"><span class="papertitle">PhenoMap: Phenological Neural Fields for Ecological Mapping</span></a>
+              <div class="pub-authors">
+              <strong>Dan Cher</strong>*,
+              <a href="https://brian-j-wei.github.io/">Brian Wei</a>*,
+              <a href="https://vishu26.github.io/">Srikumar Sastry</a>,
+              <a href="https://ericx003.github.io/">Eric Xing</a>,
+              Phoenix Jarosz,
+              Rowan Sandvig,
+              <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
+              </div>
+              <div class="pub-venue"><em>International Conference on Learning Representations 2027</em> <b>(ICLR&rsquo;27)</b></div>
+              <div class="btn-row">
+              <a class="btn" href="PhenoMap/index.html"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>
+              <a class="btn" href="https://arxiv.org/abs/2612.42360"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <a class="btn" href="https://github.com/mvrl/phenomap"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+              <a class="btn" href="https://huggingface.co/MVRL/PhenoMap-L">&#129303; Models</a>
+              <a class="btn" href="https://huggingface.co/datasets/MVRL/Pheno3M">&#129303; Data</a>
+              <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-phenomap"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
+              </div>
+              <p class="tldr">A multimodal phenological neural field that leverages time, location, climate, and species to factorize plant image representations into debiased species and phenology channels, trained on Pheno3M (~3M observations) and evaluated on compositional retrieval and USA-NPN surveys.</p>
+              <pre id="bibtex-phenomap" hidden>@inproceedings{cher2027phenomap,
+  title     = {PhenoMap: Phenological Neural Fields for Ecological Mapping},
+  author    = {Cher, Daniel and Wei, Brian and Sastry, Srikumar and Xing, Eric and Jarosz, Phoenix and Sandvig, Rowan and Jacobs, Nathan},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027}
+}</pre>
+            </div>
+          </article>
           <!-- ===== quasi ===== -->
           <article class="pub" id="pub-quasi" data-topics="search">
             <div class="pub-teaser">
@@ -203,7 +234,7 @@
               <img src="images/xmarks.png" alt="DIG diffuses noise in a location representation space into a geolocation, then decodes it to coordinates" loading="lazy">
             </div>
             <div class="pub-body">
-              <a href="https://brian-j-wei.github.io/dig/index.html"><span class="papertitle">X Marks the Spot: Diffusion for Image Geolocalization with Location Representations</span></a>
+              <a href="https://brian-j-wei.github.io/dig/"><span class="papertitle">X Marks the Spot: Diffusion for Image Geolocalization with Location Representations</span></a>
               <div class="pub-authors">
               <a href="https://brian-j-wei.github.io/">Brian Wei</a>,
               <a href="https://leohsuprogramminglab.github.io/">Leo Hsu</a>,
@@ -213,18 +244,20 @@
               <a href="https://danni-beaulieu.github.io/">Danni Beaulieu</a>,
               <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
               </div>
-              <div class="pub-venue"><em>arXiv preprint</em></div>
+              <div class="pub-venue"><em>International Conference on Learning Representations 2027</em> <b>(ICLR&rsquo;27)</b></div>
               <div class="btn-row">
-              <a class="btn" href="https://brian-j-wei.github.io/dig/index.html"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>
+              <a class="btn" href="https://brian-j-wei.github.io/dig/"><i class="fas fa-globe" aria-hidden="true"></i> Website</a>
               <a class="btn" href="https://arxiv.org/abs/2611.13180"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+              <a class="btn" href="https://github.com/mvrl/DIG"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+              <a class="btn" href="https://huggingface.co/MVRL/DIG">&#129303; Models</a>
               <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-xmarks"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>
               </div>
               <p class="tldr">DIG predicts where a photo was taken by diffusing in the representation space of a pretrained location encoder and then decoding the result to coordinates. It is the first generative geolocalization model to outperform retrieval-based methods.</p>
-              <pre id="bibtex-xmarks" hidden>@article{wei2026dig,
+              <pre id="bibtex-xmarks" hidden>@inproceedings{wei2027dig,
   title     = {X Marks the Spot: Diffusion for Image Geolocalization with Location Representations},
   author    = {Wei, Brian and Hsu, Chih-Chuan and Gao, Tianyi and Cher, Daniel and Xing, Eric and Beaulieu, Danielle and Jacobs, Nathan},
-  journal   = {arXiv preprint arXiv:2611.13180},
-  year      = {2026}
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027}
 }</pre>
             </div>
           </article>
@@ -244,7 +277,7 @@
               Robert Pless,
               <a href="https://jacobsn.github.io/">Nathan Jacobs</a>
               </div>
-              <div class="pub-venue"><em>IEEE/CVF Winter Conference on Applications of Computer Vision 2027</em> <b>(WACV&rsquo;27)</b></div>
+              <div class="pub-venue"><em>IEEE/CVF Winter Conference on Applications of Computer Vision 2027</em> <b>(WACV&rsquo;27)</b> <span class="award">(Oral)</span></div>
               <div class="btn-row">
               <a class="btn" href="https://arxiv.org/abs/2611.05697"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
               <button class="btn btn-bibtex" type="button" data-bibtex="bibtex-geodive"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</button>

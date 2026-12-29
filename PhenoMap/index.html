@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PhenoMap: Phenological Neural Fields for Ecological Mapping</title>
+<meta name="description" content="PhenoMap separates plant embeddings into species and phenology channels using time, location, and climate, enabling life-stage retrieval and continental phenology mapping. ICLR 2027."/>
+<meta property="og:title" content="PhenoMap: Phenological Neural Fields for Ecological Mapping"/>
+<meta property="og:description" content="Separating plant embeddings into species and phenology channels using time, location, and climate. Accepted to ICLR 2027."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://dcher95.github.io/PhenoMap/"/>
+<meta property="og:image" content="https://dcher95.github.io/PhenoMap/static/images/teaser.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="PhenoMap: Phenological Neural Fields for Ecological Mapping"/>
+<meta name="twitter:description" content="Phenological neural fields for ecological mapping. Accepted to ICLR 2027."/>
+<meta name="twitter:image" content="https://dcher95.github.io/PhenoMap/static/images/teaser.png"/>
+<link rel="shortcut icon" href="../data/favicon/favicon.ico" type="image/x-icon"/>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css"/>
+
+<style>
+  :root {
+    --fg: #1c2330;
+    --muted: #586272;
+    --accent: #2e7d32;
+    --accent-d: #1f5c24;
+    --accent-soft: #eef7f0;
+    --line: rgba(28, 35, 48, .11);
+    --panel: rgba(255, 255, 255, .72);
+    --veg: #2e7d32;
+    --bud: #c59b00;
+    --flo: #c62828;
+    --fru: #6a1b9a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: rgb(244, 250, 245);
+    color: var(--fg);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .12s linear;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+  .narrow { max-width: 840px; margin: 0 auto; }
+
+  /* ===== Opening Sakura Bloom Curtain ===== */
+  .intro-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: radial-gradient(circle at 50% 48%, #fff8fb 0%, #f5faf6 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity .65s cubic-bezier(.22, 1, .36, 1), visibility .65s ease;
+  }
+  .intro-curtain.done {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .intro-stage {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .intro-bloom-svg {
+    width: 150px;
+    height: 150px;
+    overflow: visible;
+  }
+  .intro-bud {
+    transform-origin: 80px 80px;
+    animation: introBudPulse .48s cubic-bezier(.22, 1, .36, 1) forwards;
+  }
+  .intro-flower {
+    transform-origin: 80px 80px;
+    opacity: 0;
+    transform: scale(.15) rotate(-25deg);
+    animation: introBloomOpen .65s .38s cubic-bezier(.16, 1.25, .3, 1) forwards;
+  }
+  .intro-ring {
+    transform-origin: 80px 80px;
+    opacity: 0;
+    animation: introRipple .85s .52s ease-out forwards;
+  }
+  .intro-title {
+    margin-top: 10px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--accent-d);
+    opacity: 0;
+    animation: introFadeTitle .45s .25s ease forwards;
+  }
+  .intro-skip {
+    position: absolute;
+    bottom: 24px;
+    font-size: .78rem;
+    color: var(--muted);
+    letter-spacing: .02em;
+    opacity: .7;
+  }
+  @keyframes introBudPulse {
+    0%   { transform: scale(.6); opacity: 0; }
+    65%  { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(.35); opacity: 0; }
+  }
+  @keyframes introBloomOpen {
+    0%   { opacity: 0; transform: scale(.15) rotate(-25deg); }
+    65%  { opacity: 1; transform: scale(1.12) rotate(6deg); }
+    100% { opacity: 1; transform: scale(1.0) rotate(0deg); }
+  }
+  @keyframes introRipple {
+    0%   { opacity: .55; transform: scale(.4); }
+    100% { opacity: 0; transform: scale(2.1); }
+  }
+  @keyframes introFadeTitle {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Burst petals (explosion on bloom) */
+  .petal-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 210;
+  }
+  .burst-petal {
+    position: fixed;
+    left: 50%;
+    top: 48%;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: petalBurst var(--dur, 1.5s) cubic-bezier(.16, .84, .32, 1) forwards;
+  }
+  @keyframes petalBurst {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(.35) rotate(0deg); }
+    14%  { opacity: .96; }
+    78%  { opacity: .82; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.05) rotate(var(--rot)); }
+  }
+  .falling-petal {
+    position: fixed;
+    top: -18px;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: petalDrift var(--dur, 3.4s) cubic-bezier(.25, .46, .45, .94) forwards;
+  }
+  @keyframes petalDrift {
+    0%   { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.85); }
+    15%  { opacity: .9; }
+    85%  { opacity: .75; }
+    100% { opacity: 0; transform: translate(var(--dx, 60px), var(--dy, 420px)) rotate(var(--rot, 200deg)) scale(.95); }
+  }
+
+  /* Top bar */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .season-bar {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 2.5px;
+    width: 0%;
+    background: linear-gradient(90deg, #2e7d32 0%, #d4a017 34%, #d9467a 67%, #7e22ce 100%);
+    transition: width .08s linear;
+    pointer-events: none;
+  }
+  .topbar-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: .88rem;
+  }
+  .topbar-back { color: var(--muted); font-weight: 500; }
+  .topbar-back:hover { color: var(--accent); text-decoration: none; }
+  .topbar-right { display: flex; align-items: center; gap: 18px; }
+  .topbar-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .topbar-links a { color: var(--muted); font-weight: 500; }
+  .topbar-links a:hover { color: var(--accent); text-decoration: none; }
+  .replay-btn {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .85);
+    color: #c24178;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-family: inherit;
+    font-size: .78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .replay-btn:hover { border-color: #ec4899; background: #fff0f6; }
+
+  /* Ambient scroll-triggered phenophase icons behind page content */
+  .pheno-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  header, section, footer { position: relative; z-index: 1; }
+
+  /* Hero */
+  header { padding: 54px 0 26px; text-align: center; }
+  h1 {
+    font-size: 2.65rem;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1.15;
+    margin: 0 0 8px;
+  }
+  h1 .tag { color: var(--accent); }
+  .subtitle {
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin: 0 auto 20px;
+    max-width: 720px;
+    font-weight: 400;
+  }
+  .authors {
+    font-size: .96rem;
+    margin: 8px auto;
+    white-space: nowrap;
+    line-height: 1.7;
+  }
+  .authors a { color: var(--fg); font-weight: 500; }
+  .authors a:hover { color: var(--accent); }
+  .authors .author-plain { color: var(--fg); font-weight: 500; }
+  .affil { color: var(--muted); font-size: .95rem; margin-top: 4px; }
+  .venue {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(46, 125, 50, .11);
+    color: var(--accent-d);
+    font-size: .88rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+  }
+  .btns {
+    margin: 22px 0 4px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #20283a;
+    background: #20283a;
+    color: #fff;
+    border-radius: 999px;
+    padding: 9px 19px;
+    font-size: .92rem;
+    font-weight: 500;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  .btn:hover {
+    background: var(--accent-d);
+    border-color: var(--accent-d);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  /* Scroll-reveal */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .58s cubic-bezier(.22, 1, .36, 1), transform .58s cubic-bezier(.22, 1, .36, 1);
+  }
+  [data-reveal].revealed { opacity: 1; transform: translateY(0); }
+
+  /* Sections */
+  section { padding: 48px 0; border-top: 1px solid var(--line); scroll-margin-top: 52px; }
+  section.noline { border-top: none; padding-top: 12px; }
+  h2 {
+    font-size: 1.55rem;
+    font-weight: 600;
+    letter-spacing: -.015em;
+    margin: 0 0 14px;
+    text-align: center;
+  }
+  .sec-lead {
+    color: var(--muted);
+    text-align: center;
+    margin: -4px auto 24px;
+    max-width: 740px;
+    font-size: .96rem;
+  }
+  p { margin: 0 0 14px; }
+
+  .tldr {
+    background: rgba(255, 255, 255, .82);
+    border: 1px solid var(--line);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 18px;
+    margin: 0 0 18px;
+    font-size: .97rem;
+  }
+  .tldr b { color: var(--accent-d); }
+
+  /* Figures */
+  figure { margin: 0; }
+  .fig {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(20, 32, 24, .035);
+  }
+  .fig img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto; }
+  .fig.teaser-fig {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 18px 20px;
+    box-shadow: 0 6px 24px rgba(20, 32, 24, .06);
+  }
+  figcaption {
+    color: var(--muted);
+    font-size: .88rem;
+    margin-top: 12px;
+    text-align: center;
+    line-height: 1.5;
+  }
+  figcaption strong { color: var(--fg); }
+
+  /* Linked contribution jump cards */
+  .jump-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 22px;
+  }
+  .jump-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(255, 255, 255, .82);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--fg);
+    text-decoration: none;
+    transition: border-color .15s ease, background-color .15s ease, transform .12s ease;
+  }
+  .jump-card:hover {
+    border-color: var(--accent);
+    background: #fff;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+  .jump-card-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .jump-icon {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-d);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .88rem;
+  }
+  .jump-title { font-size: .92rem; font-weight: 600; color: var(--fg); line-height: 1.3; }
+  .jump-sub { font-size: .79rem; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+  .jump-arrow { color: var(--accent); font-size: .95rem; flex: 0 0 auto; transition: transform .15s ease; }
+  .jump-card:hover .jump-arrow { transform: translateX(3px); }
+
+  /* Dataset two-map layout with hover pop-out captions */
+  .two-maps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .dataset-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(20, 32, 24, .035);
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .dataset-card:hover {
+    border-color: rgba(46, 125, 50, .4);
+    box-shadow: 0 6px 22px rgba(20, 32, 24, .08);
+  }
+  .dataset-label {
+    padding: 10px 16px 8px;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--fg);
+    text-align: center;
+    background: #f8faf9;
+    border-bottom: 1px solid var(--line);
+  }
+  .dataset-media {
+    position: relative;
+    flex: 1;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dataset-media img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+  }
+  .dataset-pop {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    background: rgba(255, 255, 255, .95);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(28, 35, 48, .12);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: .84rem;
+    line-height: 1.48;
+    color: var(--fg);
+    text-align: left;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .14);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity .22s ease, transform .24s cubic-bezier(.22, 1, .36, 1);
+  }
+  .dataset-card:hover .dataset-pop,
+  .dataset-card:focus-within .dataset-pop {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (hover: none) {
+    .dataset-pop {
+      position: static;
+      opacity: 1;
+      transform: none;
+      margin: 0 12px 12px;
+      box-shadow: none;
+      background: #f8faf9;
+    }
+  }
+  .zoomable { cursor: zoom-in; }
+
+  /* Interactive Method Diagram */
+  .method-stage {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 2px 12px rgba(20, 32, 24, .035);
+  }
+  .arch-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .arch-wrap img { display: block; width: 100%; height: auto; }
+  .hotspot {
+    position: absolute;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color .18s ease, border-color .18s ease;
+  }
+  .hotspot:hover {
+    background: rgba(46, 125, 50, .06);
+    border-color: rgba(46, 125, 50, .35);
+  }
+  .hotspot.active {
+    background: rgba(46, 125, 50, .09);
+    border-color: rgba(46, 125, 50, .75);
+  }
+  .hs-image { left: 0.4%; top: 2.5%; width: 47.0%; height: 76.0%; }
+  .hs-loss  { left: 48.0%; top: 2.5%; width: 19.6%; height: 94.0%; }
+  .hs-field { left: 68.2%; top: 2.5%; width: 31.3%; height: 94.0%; }
+
+  .method-pills {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .pill-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-family: inherit;
+    font-size: .87rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pill-btn[aria-selected="true"], .pill-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .method-detail {
+    margin-top: 16px;
+    background: #f8faf9;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: none;
+    grid-template-columns: 0.78fr 1.42fr;
+    gap: 22px;
+    align-items: center;
+    animation: fadeIn .18s ease;
+  }
+  .method-detail.active { display: grid; }
+  .method-detail h4 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .method-detail p {
+    margin: 0;
+    font-size: .92rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .method-detail-vis {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .method-detail-vis img {
+    max-width: 100%;
+    max-height: 290px;
+    width: auto;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 4px;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Interactive Real-Photo Static vs Dynamic Space Visualizer (Method Tab 1) */
+  .space-demo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .space-demo-title {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .space-stage {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    aspect-ratio: 540 / 312;
+    margin: 0 auto;
+    user-select: none;
+  }
+  .space-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  .space-cluster { transition: opacity .45s ease; }
+  .space-thumb {
+    position: absolute;
+    width: 12.6%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 3px solid #2e7d32;
+    box-shadow: 0 0 0 1.5px #fff, 0 5px 14px rgba(15, 23, 42, .22);
+    background: #fff;
+    cursor: pointer;
+    z-index: 2;
+    transition: left .72s cubic-bezier(.22, 1, .36, 1), top .72s cubic-bezier(.22, 1, .36, 1), transform .18s ease, box-shadow .18s ease;
+  }
+  .space-thumb:hover {
+    transform: translate(-50%, -50%) scale(2.15);
+    z-index: 30;
+    box-shadow: 0 0 0 2px #fff, 0 14px 32px rgba(15, 23, 42, .36);
+  }
+  .space-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .space-hover-cap {
+    margin-top: 8px;
+    font-size: .78rem;
+    color: var(--muted);
+    min-height: 1.25em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .space-hint {
+    margin-top: 6px;
+    font-size: .76rem;
+    font-style: italic;
+    color: var(--muted);
+    text-align: center;
+  }
+  .space-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+  .lg-sw { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Compact Bias Table inside Method Tab 2 */
+  .mini-table-wrap { overflow-x: auto; }
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .77rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini-table th {
+    background: #f5f7f6;
+    padding: 6px 6px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .mini-table th:first-child, .mini-table td:first-child { text-align: left; padding-left: 8px; }
+  .mini-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid #f0f2f5;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .mini-table tr.row-sep td { border-top: 1.5px solid var(--line); }
+  .mini-table tr.row-ours td { background: var(--accent-soft); color: var(--accent-d); font-weight: 600; }
+  .mini-table tr.row-null td { color: var(--muted); font-style: italic; background: #fafbfc; border-top: 1.5px solid var(--line); }
+  .mini-table-cap {
+    margin-top: 7px;
+    font-size: .73rem;
+    color: var(--muted);
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  /* ===== Results Field Guide Book (Clothbound Herbarium Style) ===== */
+  #results .wrap { max-width: 1160px; }
+  .field-book {
+    display: grid;
+    grid-template-columns: 214px minmax(0, 1fr);
+    background: #fdfcf7;
+    border: 1px solid #cfc8b8;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow:
+      0 14px 36px rgba(24, 38, 28, .12),
+      5px 5px 0 -1px #f4efe2,
+      5px 5px 0 0 #cfc8b8,
+      10px 10px 0 -2px #ece6d7,
+      10px 10px 0 -1px #d6d0c0;
+  }
+  .book-spine {
+    position: relative;
+    background: linear-gradient(180deg, #1f3b2b 0%, #183022 100%);
+    color: #eef3ec;
+    border-right: 3px solid #122419;
+    box-shadow: inset -14px 0 22px -12px rgba(0, 0, 0, .45);
+    padding: 22px 0 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .spine-watermark {
+    position: absolute;
+    bottom: -10px;
+    left: -12px;
+    width: 170px;
+    height: 170px;
+    opacity: .07;
+    pointer-events: none;
+  }
+  .book-spine-head {
+    position: relative;
+    z-index: 1;
+    padding: 0 20px 16px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(235, 224, 196, .18);
+  }
+  .book-spine-label {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: #f3e6c4;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .book-spine-sub {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .68rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(238, 243, 236, .62);
+    margin-top: 3px;
+  }
+  .chapter-list {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 2px 0 2px 12px;
+  }
+  .chapter-tab {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    border: none;
+    border-left: 3.5px solid transparent;
+    border-radius: 8px 0 0 8px;
+    background: transparent;
+    padding: 12px 14px 12px 12px;
+    font-family: inherit;
+    cursor: pointer;
+    color: rgba(238, 243, 236, .74);
+    transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .chapter-tab:hover {
+    background: rgba(255, 255, 255, .07);
+    color: #fff;
+  }
+  .chapter-tab.active {
+    background: #fdfcf7;
+    color: #1c2330;
+    box-shadow: -3px 2px 10px rgba(0, 0, 0, .18);
+  }
+  /* 4 phenophase ribbon colors on each chapter tab */
+  .chapter-tab[data-ch="0"].active { border-left-color: #2e7d32; }
+  .chapter-tab[data-ch="1"].active { border-left-color: #d4a017; }
+  .chapter-tab[data-ch="2"].active { border-left-color: #c62828; }
+  .chapter-tab[data-ch="3"].active { border-left-color: #7e22ce; }
+
+  .chapter-num {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .68rem;
+    font-weight: 500;
+    color: #f3e6c4;
+    background: rgba(243, 230, 196, .14);
+    border: 1px solid rgba(243, 230, 196, .24);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-top: 2px;
+    flex: 0 0 auto;
+  }
+  .chapter-tab.active .chapter-num {
+    background: #1f3b2b;
+    border-color: #1f3b2b;
+    color: #f3e6c4;
+  }
+  .chapter-name {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: .98rem;
+    font-weight: 600;
+    line-height: 1.2;
+    display: block;
+  }
+  .chapter-tag {
+    font-size: .72rem;
+    color: rgba(238, 243, 236, .58);
+    line-height: 1.3;
+    display: block;
+    margin-top: 2px;
+    font-style: italic;
+  }
+  .chapter-tab.active .chapter-tag { color: var(--muted); }
+
+  .book-page {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background:
+      radial-gradient(circle at 96% 6%, rgba(46, 125, 50, .035), transparent 38%),
+      #fdfcf7;
+  }
+  .book-chapter {
+    display: none;
+    padding: 26px 28px 20px;
+    flex: 1;
+    animation: pageTurn .24s cubic-bezier(.22, 1, .36, 1);
+  }
+  .book-chapter.active { display: block; }
+  @keyframes pageTurn {
+    from { opacity: 0; transform: translateX(6px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .ch-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e4decb;
+  }
+  .ch-kicker {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .7rem;
+    font-weight: 500;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #5c6b57;
+    margin-bottom: 3px;
+  }
+  .ch-title {
+    font-family: 'Newsreader', Georgia, serif;
+    margin: 0 0 5px;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.22;
+    color: #1c241e;
+  }
+  .ch-takeaway {
+    margin: 0;
+    font-size: .9rem;
+    color: #4f5951;
+    line-height: 1.52;
+    max-width: 640px;
+  }
+  .ch-takeaway strong { color: #1c241e; font-weight: 600; }
+  .specimen-stamp {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .67rem;
+    color: #5c6b57;
+    background: #f5f1e6;
+    border: 1px solid #dcd4be;
+    border-radius: 5px;
+    padding: 4px 8px;
+    line-height: 1.35;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .ch-fig {
+    background: #fff;
+    border: 1px solid #dfd8c6;
+    outline: 1px solid rgba(223, 216, 198, .55);
+    outline-offset: 3px;
+    border-radius: 8px;
+    padding: 13px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(32, 42, 34, .04);
+  }
+  .ch-fig img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 4px; }
+  .ch-fig figcaption {
+    margin-top: 10px;
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: .88rem;
+    font-style: italic;
+    color: #586359;
+    text-align: center;
+  }
+  .book-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 26px;
+    background: #f5f1e6;
+    border-top: 1px solid #e4decb;
+    font-size: .83rem;
+  }
+  .book-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #d2cab6;
+    background: #fdfcf7;
+    color: #1f3b2b;
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-family: inherit;
+    font-size: .8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  }
+  .book-nav-btn:hover:not(:disabled) { border-color: #1f3b2b; background: #1f3b2b; color: #f3e6c4; }
+  .book-nav-btn:disabled { opacity: .35; cursor: default; }
+  .book-page-num {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    color: #6b7265;
+    font-size: .74rem;
+    letter-spacing: .04em;
+  }
+  @media (max-width: 860px) {
+    .field-book { grid-template-columns: 1fr; box-shadow: 0 8px 24px rgba(24, 38, 28, .10); }
+    .book-spine { border-right: none; border-bottom: 2px solid #122419; box-shadow: none; padding: 12px 12px 8px; }
+    .book-spine-head, .spine-watermark { display: none; }
+    .chapter-list { flex-direction: row; overflow-x: auto; gap: 6px; padding: 0; }
+    .chapter-tab { border-left: none; border-bottom: 2.5px solid transparent; padding: 8px 10px; width: auto; flex: 0 0 auto; border-radius: 8px; }
+    .chapter-tab.active { border-left-color: transparent; border-bottom-color: var(--accent); box-shadow: none; }
+    .chapter-tag { display: none; }
+    .book-chapter { padding: 18px 16px; }
+  }
+
+  /* Visual key explaining Field -> Image vs Image -> Image above Tables 2 & 3 */
+  .query-key {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+  .qk-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f5f1e6;
+    border: 1px solid #e0d9c6;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: .78rem;
+    color: #4f5951;
+    line-height: 1.35;
+  }
+  .qk-vis {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+  .qk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff;
+    border: 1px solid #d4ccb6;
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: .72rem;
+    color: #1f3b2b;
+    white-space: nowrap;
+  }
+  .qk-arrow { color: var(--accent); font-weight: 700; font-size: .85rem; }
+  .qk-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    object-fit: cover;
+    border: 1.5px solid #c62828;
+    display: block;
+  }
+  .qk-text strong { color: #1c241e; display: block; font-size: .79rem; }
+  @media (max-width: 720px) { .query-key { grid-template-columns: 1fr; } }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(20, 32, 24, .035);
+  }
+  table.bench {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table.bench thead th {
+    background: #f6f8f7;
+    color: var(--fg);
+    font-weight: 600;
+    padding: 6px 5px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  table.bench thead th:first-child { text-align: left; padding-left: 11px; padding-right: 8px; }
+  table.bench tbody td {
+    padding: 6px 5px;
+    border-bottom: 1px solid #f0f2f5;
+    text-align: center;
+    white-space: nowrap;
+  }
+  table.bench tbody td:first-child { text-align: left; padding-left: 11px; padding-right: 8px; font-weight: 500; }
+  table.bench tbody tr:last-child td { border-bottom: none; }
+  table.bench tbody tr.row-ours td {
+    background: var(--accent-soft);
+    color: var(--accent-d);
+    font-weight: 600;
+  }
+  .col-div { border-left: 1px solid var(--line); }
+  .table-note {
+    font-size: .85rem;
+    color: var(--muted);
+    margin-top: 10px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Interactive Map Player */
+  .player-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(20, 32, 24, .035);
+  }
+  .player-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 18px;
+    background: #f6f8f7;
+    border-bottom: 1px solid var(--line);
+  }
+  .player-title { font-size: .95rem; font-weight: 600; color: var(--fg); }
+  .player-title em { font-weight: 400; color: var(--muted); }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .seg button {
+    border: none;
+    background: #fff;
+    color: var(--muted);
+    padding: 4px 11px;
+    font-family: inherit;
+    font-size: .79rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent); color: #fff; }
+
+  .map-viewport {
+    position: relative;
+    max-width: 720px;
+    margin: 18px auto 10px;
+    padding: 0 16px;
+  }
+  .map-frame {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  .map-frame img { display: block; width: 100%; height: auto; }
+  .meridian-line {
+    position: absolute;
+    top: 3%;
+    bottom: 6%;
+    left: 46.5%;
+    width: 0;
+    border-left: 2px dashed rgba(255, 255, 255, .94);
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+  .meridian-line.show { opacity: 1; }
+  .meridian-tag {
+    position: absolute;
+    bottom: 4px;
+    left: 6px;
+    background: rgba(20, 26, 36, .8);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .play-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: .85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    transition: background-color .15s ease;
+  }
+  .play-btn:hover { background: var(--accent-d); }
+  .month-slider {
+    flex: 1 1 200px;
+    max-width: 340px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .month-pills { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .month-pill {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: .78rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .month-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .month-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .8rem;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .toggle-chip input { accent-color: var(--accent); margin: 0; }
+  .map-stage {
+    position: relative;
+    overflow: hidden;
+  }
+  .map-strip-view {
+    padding: 16px;
+    cursor: pointer;
+    transform-origin: 14% 32%;
+    transition: transform .42s cubic-bezier(.22, 1, .36, 1), opacity .35s ease;
+  }
+  .map-strip-view img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .map-strip-view.zooming-out {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+  .map-player-view {
+    display: none;
+    animation: mapZoomIn .42s cubic-bezier(.22, 1, .36, 1);
+  }
+  .map-player-view.open { display: block; }
+  @keyframes mapZoomIn {
+    from { opacity: 0; transform: scale(.86); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .map-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-family: inherit;
+    font-size: .82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .map-action-btn:hover { background: var(--accent-d); border-color: var(--accent-d); }
+  .map-action-btn.outline {
+    background: #fff;
+    color: var(--fg);
+    border-color: var(--line);
+  }
+  .map-action-btn.outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #fff;
+  }
+  .player-cap {
+    padding: 0 18px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .88rem;
+    line-height: 1.5;
+  }
+  .player-cap strong { color: var(--fg); }
+
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 20, 30, .74);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 94vw;
+    max-height: 90vh;
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .4);
+  }
+
+  /* BibTeX */
+  .bib-box { position: relative; }
+  pre {
+    background: #0f1422;
+    color: #e6ebf5;
+    border-radius: 12px;
+    padding: 20px 22px;
+    overflow: auto;
+    font-size: .85rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    background: rgba(255, 255, 255, .08);
+    color: #e6ebf5;
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-family: inherit;
+    font-size: .8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  .copy-btn:hover { background: rgba(255, 255, 255, .18); }
+
+  .ack {
+    font-size: .9rem;
+    color: var(--muted);
+    background: rgba(255, 255, 255, .82);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+  footer {
+    padding: 34px 0 46px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 900px) {
+    .authors { white-space: normal; }
+    .two-maps { grid-template-columns: 1fr; }
+    .jump-grid { grid-template-columns: 1fr; }
+    .method-detail { grid-template-columns: 1fr; }
+    h1 { font-size: 2.1rem; }
+    .subtitle { font-size: 1.05rem; }
+  }
+  @media (max-width: 600px) {
+    .topbar-links { display: none; }
+    header { padding: 36px 0 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro-curtain, .pheno-bg { display: none !important; }
+    [data-reveal] { opacity: 1; transform: none; transition: none; }
+    .burst-petal { animation: none; display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== OPENING SAKURA BLOOM INTRO ===== -->
+<div class="intro-curtain" id="introCurtain" title="Click to skip">
+  <div class="intro-stage">
+    <svg class="intro-bloom-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle class="intro-ring" cx="80" cy="80" r="46" fill="none" stroke="#f9a8d4" stroke-width="2"/>
+      <!-- Tight bud that swells before bursting -->
+      <g class="intro-bud">
+        <path d="M 80 128 Q 79 106 80 92" fill="none" stroke="#4d7c0f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M 80 95 C 66 80 71 58 80 50 C 89 58 94 80 80 95 Z" fill="#f472b6"/>
+        <path d="M 69 94 Q 80 84 91 94 Q 80 103 69 94 Z" fill="#2e7d32"/>
+      </g>
+      <!-- Full sakura blossom opening -->
+      <g class="intro-flower">
+        <g transform="translate(80,80)">
+          <g transform="rotate(0)"><path d="M 0 -4 C -16 -22 -18 -46 -5 -52 L 0 -42 L 5 -52 C 18 -46 16 -22 0 -4 Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.5"/></g>
+          <g transform="rotate(72)"><path d="M 0 -4 C -16 -22 -18 -46 -5 -52 L 0 -42 L 5 -52 C 18 -46 16 -22 0 -4 Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.5"/></g>
+          <g transform="rotate(144)"><path d="M 0 -4 C -16 -22 -18 -46 -5 -52 L 0 -42 L 5 -52 C 18 -46 16 -22 0 -4 Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.5"/></g>
+          <g transform="rotate(216)"><path d="M 0 -4 C -16 -22 -18 -46 -5 -52 L 0 -42 L 5 -52 C 18 -46 16 -22 0 -4 Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.5"/></g>
+          <g transform="rotate(288)"><path d="M 0 -4 C -16 -22 -18 -46 -5 -52 L 0 -42 L 5 -52 C 18 -46 16 -22 0 -4 Z" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.5"/></g>
+          <circle cx="0" cy="0" r="9.5" fill="#db2777" opacity=".88"/>
+          <g stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round">
+            <line x1="0" y1="0" x2="0" y2="-18"/><line x1="0" y1="0" x2="17" y2="-5.5"/>
+            <line x1="0" y1="0" x2="10.5" y2="14.5"/><line x1="0" y1="0" x2="-10.5" y2="14.5"/>
+            <line x1="0" y1="0" x2="-17" y2="-5.5"/>
+          </g>
+          <circle cx="0" cy="-19" r="2.4" fill="#fbbf24"/><circle cx="18" cy="-6" r="2.4" fill="#fbbf24"/>
+          <circle cx="11" cy="15.5" r="2.4" fill="#fbbf24"/><circle cx="-11" cy="15.5" r="2.4" fill="#fbbf24"/>
+          <circle cx="-18" cy="-6" r="2.4" fill="#fbbf24"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="intro-title">PhenoMap</div>
+  <div class="intro-skip">click anywhere to skip</div>
+</div>
+
+<!-- Ambient falling background phenophase icons (leaves -> buds -> flowers -> fruits) -->
+<svg class="pheno-bg" id="phenoBg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <!-- Leaf (Vegetative) -->
+    <g id="bg-leaf">
+      <path d="M 0 -11 C 7 -7 8 4 0 11 C -8 4 -7 -7 0 -11 Z" fill="#43a047"/>
+      <path d="M 0 -9 L 0 11" stroke="#2e7d32" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M 0 -3 L 3.5 -5.5 M 0 1.5 L -3.5 -1 M 0 5.5 L 3 3" stroke="#2e7d32" stroke-width=".85" stroke-linecap="round"/>
+    </g>
+    <!-- Bud (Budding) -->
+    <g id="bg-bud">
+      <path d="M 0 10 L 0 4" stroke="#65a30d" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M 0 4 C -5.5 0 -4.5 -8.5 0 -11 C 4.5 -8.5 5.5 0 0 4 Z" fill="#f472b6"/>
+      <path d="M -5 4.2 Q 0 -1 5 4.2 Q 0 7.5 -5 4.2 Z" fill="#84cc16"/>
+      <path d="M 0 -9 C 1.8 -6.5 2 -2.5 0 0" stroke="#fde047" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+    </g>
+    <!-- Flower (Flowering) -->
+    <g id="bg-flower">
+      <g transform="rotate(0)"><path d="M 0 -1.5 C -3.8 -5.5 -4.2 -10.5 -1 -11.5 L 0 -9.2 L 1 -11.5 C 4.2 -10.5 3.8 -5.5 0 -1.5 Z" fill="#f9a8d4" stroke="#ec4899" stroke-width=".6"/></g>
+      <g transform="rotate(72)"><path d="M 0 -1.5 C -3.8 -5.5 -4.2 -10.5 -1 -11.5 L 0 -9.2 L 1 -11.5 C 4.2 -10.5 3.8 -5.5 0 -1.5 Z" fill="#f9a8d4" stroke="#ec4899" stroke-width=".6"/></g>
+      <g transform="rotate(144)"><path d="M 0 -1.5 C -3.8 -5.5 -4.2 -10.5 -1 -11.5 L 0 -9.2 L 1 -11.5 C 4.2 -10.5 3.8 -5.5 0 -1.5 Z" fill="#f9a8d4" stroke="#ec4899" stroke-width=".6"/></g>
+      <g transform="rotate(216)"><path d="M 0 -1.5 C -3.8 -5.5 -4.2 -10.5 -1 -11.5 L 0 -9.2 L 1 -11.5 C 4.2 -10.5 3.8 -5.5 0 -1.5 Z" fill="#f9a8d4" stroke="#ec4899" stroke-width=".6"/></g>
+      <g transform="rotate(288)"><path d="M 0 -1.5 C -3.8 -5.5 -4.2 -10.5 -1 -11.5 L 0 -9.2 L 1 -11.5 C 4.2 -10.5 3.8 -5.5 0 -1.5 Z" fill="#f9a8d4" stroke="#ec4899" stroke-width=".6"/></g>
+      <circle cx="0" cy="0" r="2.4" fill="#db2777"/>
+      <circle cx="0" cy="0" r="1.1" fill="#fde047"/>
+    </g>
+    <!-- Fruit (Fruiting berry cluster) -->
+    <g id="bg-fruit">
+      <path d="M 0 -10 L 0 -6" stroke="#4d7c0f" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M -5.5 -5.5 Q 0 -9 5.5 -5.5 Q 0 -2.5 -5.5 -5.5 Z" fill="#4d7c0f"/>
+      <circle cx="-3.8" cy="-.5" r="3.4" fill="#9333ea"/>
+      <circle cx="3.8"  cy="-.5" r="3.4" fill="#9333ea"/>
+      <circle cx="0"    cy="-1.5" r="3.6" fill="#7e22ce"/>
+      <circle cx="-2.6" cy="4.4" r="3.2" fill="#6b21a8"/>
+      <circle cx="2.6"  cy="4.4" r="3.2" fill="#6b21a8"/>
+      <circle cx="0"    cy="8.0" r="3.0" fill="#581c87"/>
+      <circle cx="-1.2" cy="-2.5" r="1.0" fill="#e9d5ff" opacity=".75"/>
+    </g>
+  </defs>
+  <g id="phenoParticles"></g>
+</svg>
+
+<!-- Petal burst layer (for opening bloom explosion) -->
+<div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-back" href="../index.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> Dan Cher</a>
+    <div class="topbar-right">
+      <div class="topbar-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#dataset">Datasets</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#maps">Maps</a>
+        <a href="#bibtex">BibTeX</a>
+      </div>
+      <button type="button" class="replay-btn" id="replayBloom" title="Replay bloom intro">&#10047; Bloom</button>
+    </div>
+  </div>
+  <div class="season-bar" id="seasonBar" aria-hidden="true"></div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="wrap">
+  <h1><span class="tag">PhenoMap</span></h1>
+  <p class="subtitle">Phenological Neural Fields for Ecological Mapping</p>
+  <div class="authors">
+    <a href="https://dcher95.github.io/" target="_blank">Dan Cher</a><sup>*</sup> &middot;
+    <a href="https://brian-j-wei.github.io/" target="_blank">Brian Wei</a><sup>*</sup> &middot;
+    <a href="https://vishu26.github.io/" target="_blank">Srikumar Sastry</a> &middot;
+    <a href="https://ericx003.github.io/" target="_blank">Eric Xing</a> &middot;
+    <span class="author-plain">Phoenix Jarosz</span> &middot;
+    <span class="author-plain">Rowan Sandvig</span> &middot;
+    <a href="https://jacobsn.github.io/" target="_blank">Nathan Jacobs</a>
+  </div>
+  <div class="affil">Washington University in St. Louis &middot; <a href="https://mvrl.cse.wustl.edu/" target="_blank">Multimodal Vision Research Laboratory (MVRL)</a> <span style="opacity:.75">&middot; <sup>*</sup>Equal contribution</span></div>
+  <div class="venue">ICLR 2027</div>
+  <div class="btns">
+    <a class="btn" href="https://arxiv.org/pdf/2612.42360" target="_blank"><i class="fas fa-file-pdf" aria-hidden="true"></i> Paper</a>
+    <a class="btn" href="https://arxiv.org/abs/2612.42360" target="_blank"><i class="ai ai-arxiv" aria-hidden="true"></i> arXiv</a>
+    <a class="btn" href="https://github.com/mvrl/phenomap" target="_blank"><i class="fab fa-github" aria-hidden="true"></i> Code</a>
+    <a class="btn" href="https://huggingface.co/MVRL/PhenoMap-L" target="_blank">&#129303; Models</a>
+    <a class="btn" href="https://huggingface.co/datasets/MVRL/Pheno3M" target="_blank">&#129303; Pheno3M</a>
+    <a class="btn" href="https://huggingface.co/datasets/MVRL/Pheno3M-USA-NPN" target="_blank">&#129303; USA-NPN</a>
+  </div>
+</header>
+
+<!-- ===== TEASER ===== -->
+<section class="wrap noline" data-reveal>
+  <figure class="fig teaser-fig">
+    <img src="static/images/teaser.png" alt="Overcoming phenological bias in taxonomic foundation models: PhenoMap aligns plant imagery across budding, flowering, fruiting, and vegetative stages"/>
+  </figure>
+</section>
+
+<!-- ===== ABSTRACT ===== -->
+<section id="abstract" data-reveal>
+  <div class="wrap narrow">
+    <h2>Abstract</h2>
+    <p class="tldr">
+      <b>TL;DR:</b> Plant foundation models focus on species identity and miss how plants change across seasons. PhenoMap splits plant embeddings into species and phenology channels using time, location, and climate, so you can retrieve plants by life stage and map phenology across the continent.
+    </p>
+    <p>
+      Foundation models in scientific domains have predominantly organized representations around a single dominant axis of supervision. In biology, this axis has been species identity, typically captured via image&ndash;text contrastive pretraining or multimodal systems that use species as the binding modality. Yet for plants, visual appearance changes dynamically across developmental stages, a process known as <em>phenology</em>, making species an incomplete signature. Dedicated phenology models reduce this variability to narrow classification targets, while standard taxonomic foundation models encode species identity with bias to phenophases overrepresented in training distributions.
+    </p>
+    <p>
+      To close this gap, we introduce <strong>PhenoMap</strong>, a multimodal model that leverages time, location, climate, and species to produce factorized species and phenology embeddings aligned with plant imagery. To train and benchmark our model, we curate <strong>Pheno3M</strong>, pairing citizen-science plant imagery and phenophase annotations with per-observation climate histories and satellite-derived environmental features, and an external benchmark of standardized USA-NPN survey records. We extensively evaluate PhenoMap on new phenological benchmarks built from Pheno3M, where it excels on compositional species &times; phenophase and fine-grained phenophase retrieval. We further demonstrate its utility by qualitatively showing phenological processes emerging when the spatiotemporal field is queried as a map, and evaluating those learned embeddings on USA-NPN survey records.
+    </p>
+
+    <div class="jump-grid">
+      <a class="jump-card" href="#dataset">
+        <div class="jump-card-left">
+          <span class="jump-icon"><i class="fas fa-seedling" aria-hidden="true"></i></span>
+          <div>
+            <div class="jump-title">Pheno3M &amp; USA-NPN</div>
+            <div class="jump-sub">~3M photos + ~4M survey visits</div>
+          </div>
+        </div>
+        <span class="jump-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="jump-card" href="#method">
+        <div class="jump-card-left">
+          <span class="jump-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+          <div>
+            <div class="jump-title">PhenoMap Architecture</div>
+            <div class="jump-sub">Species + phenology channels</div>
+          </div>
+        </div>
+        <span class="jump-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="jump-card" href="#maps">
+        <div class="jump-card-left">
+          <span class="jump-icon"><i class="fas fa-map-marked-alt" aria-hidden="true"></i></span>
+          <div>
+            <div class="jump-title">Phenology Maps &amp; Surveys</div>
+            <div class="jump-sub">Seasonal waves &amp; USA-NPN</div>
+          </div>
+        </div>
+        <span class="jump-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DATASETS ===== -->
+<section id="dataset" data-reveal>
+  <div class="wrap">
+    <h2>Datasets &amp; Benchmarks</h2>
+    <p class="sec-lead">
+      We train and evaluate on Pheno3M and test external transfer on standardized USA-NPN surveys. Hover over either map for details, or click to enlarge.
+    </p>
+    <div class="two-maps">
+      <figure class="dataset-card">
+        <div class="dataset-label">Pheno3M</div>
+        <div class="dataset-media">
+          <img class="zoomable" src="static/images/pheno3m.png" alt="Pheno3M observation density across CONUS with Pacific Trillium and Laurel Sumac phenophase progressions" loading="lazy"/>
+          <figcaption class="dataset-pop">
+            ~3M iNaturalist plant observations across thousands of species (2013&ndash;2025), paired with 4-stage phenology labels, 25 fine-grained concepts, daily PRISM climate histories, and AlphaEarth features.
+          </figcaption>
+        </div>
+      </figure>
+      <figure class="dataset-card">
+        <div class="dataset-label">USA-NPN</div>
+        <div class="dataset-media">
+          <img class="zoomable" src="static/images/usa_npn_map.png" alt="USA-NPN survey sites across CONUS with Common Milkweed and Sweetgum phenophase timelines" loading="lazy"/>
+          <figcaption class="dataset-pop">
+            Nearly 4M standardized field survey visits across over 1,000 plant species and 13 phenophases—disjoint from Pheno3M to evaluate transfer beyond opportunistic photos.
+          </figcaption>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== METHOD (CLEAN INTERACTIVE EXPLORER) ===== -->
+<section id="method" data-reveal>
+  <div class="wrap">
+    <h2>Method</h2>
+    <p class="sec-lead">
+      Select a component below—or click directly on the diagram—to highlight it and inspect how it works.
+    </p>
+
+    <div class="method-stage">
+      <div class="arch-wrap">
+        <img src="static/images/arch.png" alt="PhenoMap architecture diagram"/>
+        <button type="button" class="hotspot hs-image" data-part="image" aria-label="Highlight Image Branch"></button>
+        <button type="button" class="hotspot hs-loss" data-part="loss" aria-label="Highlight Cyclic Alignment"></button>
+        <button type="button" class="hotspot hs-field" data-part="field" aria-label="Highlight Field Branch"></button>
+      </div>
+
+      <div class="method-pills" role="tablist" aria-label="Architecture components">
+        <button type="button" class="pill-btn" role="tab" aria-selected="false" data-part="image">1. Image Branch</button>
+        <button type="button" class="pill-btn" role="tab" aria-selected="false" data-part="loss">2. Cyclic Alignment &amp; Debiasing</button>
+        <button type="button" class="pill-btn" role="tab" aria-selected="false" data-part="field">3. Field Branch</button>
+      </div>
+
+      <!-- Detail 1: Image Branch — Interactive Real-Photo Static vs Dynamic Visualizer -->
+      <div class="method-detail" id="detail-image">
+        <div>
+          <h4>Factorized Image Branch</h4>
+          <p>
+            A frozen BioCLIP 2 embedding is split into two distinct spaces: a <strong>static species</strong> channel where the same species clusters together regardless of season, and a <strong>dynamic phenology</strong> channel where different species sharing a life stage align in a seasonal cycle.
+          </p>
+        </div>
+        <div class="method-detail-vis">
+          <div class="space-demo-head">
+            <span class="space-demo-title" id="spaceTitle">Static Channel (z<sub>s</sub>): grouped by species</span>
+            <div class="seg" id="spaceSeg" role="group" aria-label="Toggle static vs dynamic embedding space">
+              <button type="button" class="on" data-space="static">Static (z<sub>s</sub>)</button>
+              <button type="button" data-space="dynamic">Dynamic (z<sub>d</sub>)</button>
+            </div>
+          </div>
+          <div class="space-stage" id="spaceStage">
+            <svg class="space-svg" viewBox="0 0 540 312" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Static cluster halos (3 species) -->
+              <g class="space-cluster" id="halosStatic" opacity="1">
+                <circle cx="96"  cy="146" r="82" fill="#f4f6f8" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                <text x="96"  y="252" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Pacific Trillium</text>
+                <circle cx="270" cy="146" r="82" fill="#f4f6f8" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                <text x="270" y="252" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Salmonberry</text>
+                <circle cx="444" cy="146" r="82" fill="#f4f6f8" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                <text x="444" y="252" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Smooth Sumac</text>
+              </g>
+              <!-- Dynamic cluster halos (4 phenophases in a cycle) -->
+              <g class="space-cluster" id="halosDynamic" opacity="0">
+                <ellipse cx="270" cy="156" rx="162" ry="82" fill="none" stroke="#e2e8f0" stroke-width="1.8" stroke-dasharray="4 4"/>
+                <circle cx="104" cy="156" r="66" fill="#eef7f0" stroke="#86efac"/>
+                <text x="104" y="240" text-anchor="middle" font-size="11.5" font-weight="600" fill="#166534">Vegetative</text>
+                <circle cx="270" cy="76"  r="60" fill="#fefce8" stroke="#fde047"/>
+                <text x="270" y="13"  text-anchor="middle" font-size="11.5" font-weight="600" fill="#854d0e">Budding</text>
+                <circle cx="436" cy="156" r="66" fill="#fef2f2" stroke="#fca5a5"/>
+                <text x="436" y="240" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991b1b">Flowering</text>
+                <circle cx="270" cy="236" r="60" fill="#faf5ff" stroke="#d8b4fe"/>
+                <text x="270" y="309" text-anchor="middle" font-size="11.5" font-weight="600" fill="#6b21a8">Fruiting</text>
+              </g>
+            </svg>
+          </div>
+          <div class="space-hover-cap" id="spaceHoverCap">
+            <span class="space-legend-item"><i class="lg-sw" style="background:#2e7d32"></i>Vegetative</span>
+            <span class="space-legend-item"><i class="lg-sw" style="background:#d4a017"></i>Budding</span>
+            <span class="space-legend-item"><i class="lg-sw" style="background:#c62828"></i>Flowering</span>
+            <span class="space-legend-item"><i class="lg-sw" style="background:#7e22ce"></i>Fruiting</span>
+          </div>
+          <div class="space-hint">Toggle the space to watch 12 real Pheno3M photos reorganize &mdash; hover any photo to inspect.</div>
+        </div>
+      </div>
+
+      <!-- Detail 2: Cyclic Alignment & Debiasing — Compact Phenological Bias Table -->
+      <div class="method-detail" id="detail-loss">
+        <div>
+          <h4>Cyclic Alignment &amp; Balanced Batching</h4>
+          <p>
+            The static channel aligns with species text, while the dynamic channel aligns with the field branch using a cyclic loss that pushes opposite stages apart more strongly than adjacent ones. Because citizen-science datasets skew heavily toward flowering (57%), balanced batching flattens species-to-image retrieval back to uniform across all four stages.
+          </p>
+        </div>
+        <div class="method-detail-vis">
+          <div class="mini-table-wrap">
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>Dataset / Model</th>
+                  <th>Veg</th>
+                  <th>Bud</th>
+                  <th>Flower</th>
+                  <th>Fruit</th>
+                  <th>JSD (&darr;)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Pheno3M (train)</td><td>0.15</td><td>0.12</td><td>0.57</td><td>0.17</td><td>&mdash;</td></tr>
+                <tr class="row-sep"><td>TaxaBind</td><td><strong>0.13</strong></td><td><strong>0.29</strong></td><td><strong>0.33</strong></td><td>0.25</td><td>0.0126</td></tr>
+                <tr><td>BioCLIP</td><td><strong>0.13</strong></td><td><strong>0.29</strong></td><td><strong>0.33</strong></td><td>0.24</td><td>0.0130</td></tr>
+                <tr><td>BioCLIP 2</td><td><strong>0.18</strong></td><td>0.26</td><td><strong>0.29</strong></td><td><strong>0.28</strong></td><td>0.0040</td></tr>
+                <tr><td>Ours z<sub>s</sub> (random)</td><td><strong>0.19</strong></td><td>0.27</td><td><strong>0.28</strong></td><td>0.26</td><td>0.0026</td></tr>
+                <tr class="row-ours"><td>Ours z<sub>s</sub> (balanced)</td><td>0.25</td><td>0.25</td><td>0.24</td><td>0.26</td><td>0.0001</td></tr>
+                <tr class="row-null"><td>Unbiased null</td><td>0.25</td><td>0.25</td><td>0.25</td><td>0.25</td><td>0.0000</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mini-table-cap">
+            Species &rarr; Image top-8 retrieval rate on a balanced gallery (null = 0.25). <strong>Bold</strong> marks significant deviation from uniform (<em>p</em> &lt; 0.003).
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail 3: Field Branch -->
+      <div class="method-detail" id="detail-field">
+        <div>
+          <h4>Species-Conditioned Field Branch</h4>
+          <p>
+            Given any species, location, and date, a lightweight CNN encodes a trailing year of daily PRISM climate data into tokens and pairs them with local AlphaEarth satellite features inside a transformer conditioned on species identity. Querying this field across a map produces continuous phenology representations anywhere in space and time.
+          </p>
+        </div>
+        <div class="method-detail-vis">
+          <img class="zoomable" src="static/images/field_branch.png" alt="Field Branch architecture showing AdaLN transformer blocks, Climate Encoder, AlphaEarth, and species conditioning" loading="lazy"/>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RESULTS — INTERACTIVE FIELD GUIDE BOOK ===== -->
+<section id="results" data-reveal>
+  <div class="wrap" id="maps">
+    <h2>Results</h2>
+    <div class="field-book">
+      <!-- Left clothbound chapter spine -->
+      <aside class="book-spine" aria-label="Field guide plates">
+        <div class="book-spine-head">
+          <div class="book-spine-label"><i class="fas fa-leaf" aria-hidden="true"></i> PhenoMap Field Guide</div>
+          <div class="book-spine-sub">CONUS &middot; Plates I&ndash;IV</div>
+        </div>
+        <div class="chapter-list" role="tablist">
+          <button type="button" class="chapter-tab active" role="tab" aria-selected="true" data-ch="0">
+            <span class="chapter-num">I</span>
+            <span><span class="chapter-name">Latent Space</span><span class="chapter-tag">Life stages separate</span></span>
+          </button>
+          <button type="button" class="chapter-tab" role="tab" aria-selected="false" data-ch="1">
+            <span class="chapter-num">II</span>
+            <span><span class="chapter-name">Retrieval</span><span class="chapter-tag">Species &times; phenophase</span></span>
+          </button>
+          <button type="button" class="chapter-tab" role="tab" aria-selected="false" data-ch="2">
+            <span class="chapter-num">III</span>
+            <span><span class="chapter-name">Field Surveys</span><span class="chapter-tag">USA-NPN transfer</span></span>
+          </button>
+          <button type="button" class="chapter-tab" role="tab" aria-selected="false" data-ch="3">
+            <span class="chapter-num">IV</span>
+            <span><span class="chapter-name">Continental Map</span><span class="chapter-tag">Emergent biogeography</span></span>
+          </button>
+        </div>
+        <!-- Pressed botanical stem watermark on lower cloth spine -->
+        <svg class="spine-watermark" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g fill="none" stroke="#f3e6c4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M 32 175 C 52 130 78 92 128 32"/>
+            <path d="M 58 128 C 28 118 18 95 28 74 C 50 78 64 100 58 128 Z"/>
+            <path d="M 78 98 C 108 106 134 94 142 72 C 118 66 94 78 78 98 Z"/>
+            <path d="M 96 72 C 74 52 72 28 90 14 C 108 26 112 52 96 72 Z"/>
+            <path d="M 114 48 C 138 48 156 36 162 18 C 142 16 124 28 114 48 Z"/>
+          </g>
+        </svg>
+      </aside>
+
+      <!-- Right herbarium plate page -->
+      <div class="book-page">
+        <!-- Plate I: Latent Space -->
+        <div class="book-chapter active" id="chapter-0">
+          <div class="ch-header">
+            <div>
+              <div class="ch-kicker">Plate I &middot; Latent Structure</div>
+              <h3 class="ch-title">Dynamic embeddings organize by life stage</h3>
+              <p class="ch-takeaway">
+                Photos cluster by phenophase rather than collapsing onto one species point, and climate queries (stars) land right beside matching life stages.
+              </p>
+            </div>
+            <div class="specimen-stamp">SPECIMEN 01<br/><em>T. ovatum · R. glabra</em></div>
+          </div>
+          <figure class="ch-fig">
+            <img class="zoomable" src="static/images/retrieval_tsne.png" alt="t-SNE projection of PhenoMap dynamic latent space showing field-to-image phenophase retrieval for Pacific Trillium and Smooth Sumac" loading="lazy"/>
+            <figcaption>Field &rarr; Image retrieval in dynamic latent space for <em>Trillium ovatum</em> and <em>Rhus glabra</em>. Click to enlarge.</figcaption>
+          </figure>
+        </div>
+
+        <!-- Plate II: Retrieval -->
+        <div class="book-chapter" id="chapter-1">
+          <div class="ch-header">
+            <div>
+              <div class="ch-kicker">Plate II &middot; Retrieval Benchmarks</div>
+              <h3 class="ch-title">Stronger compositional and concept retrieval</h3>
+              <p class="ch-takeaway">
+                Separating species and phenology improves compositional Field &rarr; Image retrieval by <strong>+11.0 mAP</strong> (random) and <strong>+8.8 mAP</strong> (spatial) over the closest baseline, and leads fine-grained cross-species concept matching.
+              </p>
+            </div>
+            <div class="seg" id="retTableSeg" role="tablist" aria-label="Retrieval benchmark tables">
+              <button type="button" class="on" data-tab="tab-matched">Compositional (Tab. 2)</button>
+              <button type="button" data-tab="tab-concepts">25 Concepts (Tab. 3)</button>
+            </div>
+          </div>
+
+          <div class="query-key" aria-label="Explanation of Field to Image and Image to Image retrieval">
+            <div class="qk-item">
+              <div class="qk-vis" aria-hidden="true">
+                <span class="qk-pill"><i class="fas fa-map-marker-alt"></i><i class="far fa-calendar-alt"></i><i class="fas fa-cloud-sun"></i></span>
+                <span class="qk-arrow">&rarr;</span>
+                <img class="qk-thumb" src="static/images/samples/rubus_flo.jpg" alt=""/>
+              </div>
+              <div class="qk-text">
+                <strong>Field &rarr; Image</strong>
+                Query with species, location, date &amp; climate to retrieve photos.
+              </div>
+            </div>
+            <div class="qk-item">
+              <div class="qk-vis" aria-hidden="true">
+                <img class="qk-thumb" src="static/images/samples/rubus_flo.jpg" alt=""/>
+                <span class="qk-arrow">&rarr;</span>
+                <img class="qk-thumb" src="static/images/samples/trillium_flo.jpg" alt=""/>
+              </div>
+              <div class="qk-text">
+                <strong>Image &rarr; Image</strong>
+                Query with a plant photo to retrieve visually &amp; phenologically matching photos.
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-matched" class="tab-panel active">
+            <div class="table-wrap">
+              <table class="bench">
+                <thead>
+                  <tr>
+                    <th rowspan="2">Method</th>
+                    <th colspan="3" class="col-div">Field &rarr; Image<br/><small>Random</small></th>
+                    <th colspan="3" class="col-div">Field &rarr; Image<br/><small>Spatial</small></th>
+                    <th colspan="3" class="col-div">Image &rarr; Image<br/><small>Random</small></th>
+                    <th colspan="3" class="col-div">Image &rarr; Image<br/><small>Spatial</small></th>
+                  </tr>
+                  <tr>
+                    <th class="col-div">R@5</th><th>R@10</th><th>mAP</th>
+                    <th class="col-div">R@5</th><th>R@10</th><th>mAP</th>
+                    <th class="col-div">R@5</th><th>R@10</th><th>mAP</th>
+                    <th class="col-div">R@5</th><th>R@10</th><th>mAP</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>TaxaBind</td><td class="col-div">21.0</td><td>38.0</td><td>39.5</td><td class="col-div">19.7</td><td>35.5</td><td>36.7</td><td class="col-div">16.7</td><td>27.0</td><td>25.6</td><td class="col-div">18.4</td><td>29.4</td><td>28.6</td></tr>
+                  <tr><td>RCME</td><td class="col-div">21.2</td><td>39.6</td><td>41.9</td><td class="col-div">20.1</td><td>37.3</td><td>39.4</td><td class="col-div">18.4</td><td>30.5</td><td>29.6</td><td class="col-div">20.2</td><td>32.9</td><td>32.6</td></tr>
+                  <tr><td>ProM3E</td><td class="col-div">13.8</td><td>24.4</td><td>23.9</td><td class="col-div">12.4</td><td>21.8</td><td>21.6</td><td class="col-div">16.7</td><td>27.0</td><td>25.6</td><td class="col-div">18.4</td><td>29.4</td><td>28.6</td></tr>
+                  <tr><td>BioTrove-CLIP</td><td class="col-div">12.5</td><td>24.8</td><td>27.2</td><td class="col-div">11.9</td><td>23.4</td><td>25.5</td><td class="col-div">20.9</td><td>36.1</td><td>36.6</td><td class="col-div">21.9</td><td>37.4</td><td>37.6</td></tr>
+                  <tr><td>BioCLIP</td><td class="col-div">21.3</td><td>38.8</td><td>40.4</td><td class="col-div">19.9</td><td>36.5</td><td>37.9</td><td class="col-div">17.1</td><td>28.0</td><td>26.7</td><td class="col-div">18.9</td><td>30.8</td><td>30.0</td></tr>
+                  <tr><td>BioCLIP 2</td><td class="col-div">21.3</td><td>43.4</td><td>48.6</td><td class="col-div">21.5</td><td>42.7</td><td>47.9</td><td class="col-div">27.2</td><td>48.8</td><td>51.5</td><td class="col-div">27.9</td><td>49.6</td><td>52.3</td></tr>
+                  <tr><td>BioCLIP 2-FT</td><td class="col-div">23.2</td><td>44.5</td><td>49.3</td><td class="col-div">20.8</td><td>39.2</td><td>43.7</td><td class="col-div">25.6</td><td>46.8</td><td>51.5</td><td class="col-div">25.0</td><td>45.0</td><td>48.9</td></tr>
+                  <tr><td>BioCLIP 2-Sup</td><td class="col-div">22.5</td><td>43.0</td><td>47.8</td><td class="col-div">20.1</td><td>38.0</td><td>42.5</td><td class="col-div">27.4</td><td>50.3</td><td>54.2</td><td class="col-div">27.0</td><td>48.3</td><td>52.6</td></tr>
+                  <tr class="row-ours"><td>PhenoMap</td><td class="col-div">29.2</td><td>55.1</td><td>60.3</td><td class="col-div">27.7</td><td>52.0</td><td>56.7</td><td class="col-div">28.6</td><td>52.0</td><td>56.1</td><td class="col-div">28.4</td><td>51.0</td><td>54.9</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">Species &and; phenophase matched-pair retrieval (%).</p>
+          </div>
+
+          <div id="tab-concepts" class="tab-panel">
+            <div class="table-wrap">
+              <table class="bench">
+                <thead>
+                  <tr>
+                    <th rowspan="2">Method</th>
+                    <th colspan="3" class="col-div">Field &rarr; Image<br/><small>Random</small></th>
+                    <th colspan="3" class="col-div">Field &rarr; Image<br/><small>Spatial</small></th>
+                    <th colspan="3" class="col-div">Image &rarr; Image<br/><small>Random</small></th>
+                    <th colspan="3" class="col-div">Image &rarr; Image<br/><small>Spatial</small></th>
+                  </tr>
+                  <tr>
+                    <th class="col-div">Same</th><th>All</th><th>Cross</th>
+                    <th class="col-div">Same</th><th>All</th><th>Cross</th>
+                    <th class="col-div">Same</th><th>All</th><th>Cross</th>
+                    <th class="col-div">Same</th><th>All</th><th>Cross</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>TaxaBind</td><td class="col-div">0.634</td><td>0.615</td><td>0.402</td><td class="col-div">0.601</td><td>0.612</td><td>0.413</td><td class="col-div">0.758</td><td>0.714</td><td>0.546</td><td class="col-div">0.745</td><td>0.712</td><td>0.565</td></tr>
+                  <tr><td>RCME</td><td class="col-div">0.644</td><td>0.620</td><td>0.406</td><td class="col-div">0.603</td><td>0.613</td><td>0.415</td><td class="col-div">0.767</td><td><strong>0.719</strong></td><td><strong>0.554</strong></td><td class="col-div">0.750</td><td>0.716</td><td><strong>0.572</strong></td></tr>
+                  <tr><td>ProM3E</td><td class="col-div">0.626</td><td>0.523</td><td>0.322</td><td class="col-div">0.595</td><td>0.544</td><td>0.340</td><td class="col-div">0.724</td><td>0.679</td><td>0.478</td><td class="col-div">0.705</td><td>0.673</td><td>0.495</td></tr>
+                  <tr><td>BioTrove-CLIP</td><td class="col-div">0.621</td><td>0.601</td><td>0.387</td><td class="col-div">0.592</td><td>0.591</td><td>0.412</td><td class="col-div">0.746</td><td>0.701</td><td>0.493</td><td class="col-div">0.737</td><td>0.697</td><td>0.515</td></tr>
+                  <tr><td>BioCLIP</td><td class="col-div">0.634</td><td>0.616</td><td>0.402</td><td class="col-div">0.608</td><td>0.612</td><td>0.420</td><td class="col-div">0.766</td><td>0.716</td><td>0.549</td><td class="col-div">0.750</td><td><strong>0.717</strong></td><td>0.570</td></tr>
+                  <tr><td>BioCLIP 2</td><td class="col-div">0.628</td><td>0.590</td><td>0.377</td><td class="col-div">0.594</td><td>0.590</td><td>0.383</td><td class="col-div">0.764</td><td>0.703</td><td>0.510</td><td class="col-div">0.754</td><td>0.700</td><td>0.540</td></tr>
+                  <tr><td>BioCLIP 2-FT</td><td class="col-div">0.641</td><td>0.637</td><td>0.405</td><td class="col-div">0.614</td><td>0.629</td><td>0.421</td><td class="col-div">0.738</td><td>0.667</td><td>0.433</td><td class="col-div">0.721</td><td>0.669</td><td>0.458</td></tr>
+                  <tr><td>BioCLIP 2-Sup</td><td class="col-div">0.640</td><td>0.635</td><td>0.402</td><td class="col-div">0.612</td><td>0.625</td><td>0.418</td><td class="col-div">0.762</td><td>0.688</td><td>0.460</td><td class="col-div">0.745</td><td>0.682</td><td>0.475</td></tr>
+                  <tr class="row-ours"><td>PhenoMap z<sub>d</sub></td><td class="col-div">0.740</td><td>0.671</td><td>0.502</td><td class="col-div">0.697</td><td>0.654</td><td>0.498</td><td class="col-div">0.776</td><td>0.702</td><td>0.545</td><td class="col-div">0.761</td><td>0.696</td><td>0.558</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">Fine-grained 25-concept retrieval (NDCG@5) across same-species, full-pool, and cross-species galleries.</p>
+          </div>
+        </div>
+
+        <!-- Plate III: Field Surveys (USA-NPN / NEON) -->
+        <div class="book-chapter" id="chapter-2">
+          <div class="ch-header">
+            <div>
+              <div class="ch-kicker">Plate III &middot; External Evaluation</div>
+              <h3 class="ch-title">Transfer to standardized ecological surveys</h3>
+              <p class="ch-takeaway">
+                Probing frozen embeddings on standardized NEON field-technician visits shows consistent gains over baselines across unseen sites, years, and smaller training budgets.
+              </p>
+            </div>
+            <div class="seg" id="npnSeg" role="tablist" aria-label="USA-NPN views">
+              <button type="button" class="on" data-npn="npn-eff">NEON Surveys</button>
+              <button type="button" data-npn="npn-curves">Latitude Curves</button>
+            </div>
+          </div>
+
+          <div id="npn-eff" class="tab-panel active">
+            <figure class="ch-fig">
+              <img class="zoomable" src="static/images/usa_npn_neon.png" alt="USA-NPN macro AP on standardized NEON field-technician visits across random, temporal, and spatial splits" loading="lazy"/>
+              <figcaption>Macro AP on standardized NEON field-technician visits across random, temporal, and spatial holdouts as supervision shrinks to 100K visits.</figcaption>
+            </figure>
+          </div>
+
+          <div id="npn-curves" class="tab-panel">
+            <figure class="ch-fig">
+              <img class="zoomable" src="static/images/phenology_curves.png" alt="Predicted vs observed phenophase activity curves for Vanilla leaf across three latitude bands" loading="lazy"/>
+              <figcaption>Why it transfers: predicted (solid) vs. observed USA-NPN (dashed) curves for <em>Achlys californica</em> track spring shifting later and autumn earlier moving north.</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- Plate IV: Continental Map -->
+        <div class="book-chapter" id="chapter-3">
+          <div class="ch-header">
+            <div>
+              <div class="ch-kicker">Plate IV &middot; Ecological Mapping</div>
+              <h3 class="ch-title">Continental phenology emerges from the field</h3>
+              <p class="ch-takeaway">
+                Querying Yarrow (<em>Achillea millefolium</em>) month by month recovers the northward spring wave and the ~100th meridian East/West divide.
+              </p>
+            </div>
+            <button type="button" class="map-action-btn" id="mapModeBtn">
+              <i class="fas fa-play" aria-hidden="true"></i> Play progression
+            </button>
+          </div>
+
+          <div class="player-card" style="box-shadow:none;">
+            <div class="player-header" style="padding:8px 14px;">
+              <div class="player-title" style="font-size:.88rem;">Yarrow <em>(Achillea millefolium)</em> &mdash; <span id="monthReadout">Jan 1 &ndash; Aug 1</span></div>
+            </div>
+
+            <div class="map-stage">
+              <div class="map-strip-view" id="mapStripView" title="Click to zoom in and play">
+                <img src="static/images/map_change.png" alt="Eight monthly CONUS ICA phenology maps for Yarrow from January to August" loading="lazy"/>
+              </div>
+
+              <div class="map-player-view" id="mapPlayerView">
+                <div class="map-viewport">
+                  <div class="map-frame">
+                    <img id="monthImg" src="static/images/months/m01.png" alt="CONUS ICA phenology map for Yarrow on Jan 1"/>
+                    <div class="meridian-line" id="meridianLine">
+                      <span class="meridian-tag">~100th Meridian</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="player-controls">
+                  <button type="button" class="play-btn" id="playBtn" title="Play / Pause seasonal progression" aria-label="Pause seasonal progression">
+                    <i class="fas fa-pause" aria-hidden="true"></i>
+                  </button>
+                  <input type="range" class="month-slider" id="monthSlider" min="0" max="7" step="1" value="0" aria-label="Month of year"/>
+                  <div class="month-pills" id="monthPills">
+                    <button type="button" class="month-pill active" data-idx="0">Jan</button>
+                    <button type="button" class="month-pill" data-idx="1">Feb</button>
+                    <button type="button" class="month-pill" data-idx="2">Mar</button>
+                    <button type="button" class="month-pill" data-idx="3">Apr</button>
+                    <button type="button" class="month-pill" data-idx="4">May</button>
+                    <button type="button" class="month-pill" data-idx="5">Jun</button>
+                    <button type="button" class="month-pill" data-idx="6">Jul</button>
+                    <button type="button" class="month-pill" data-idx="7">Aug</button>
+                  </div>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="meridianToggle"/> 100th Meridian
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="player-cap" id="mapCap">
+              Three ICA components rendered as RGB. Press <strong>Play progression</strong> to zoom in and step from January through August.
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom folio navigation -->
+        <div class="book-nav">
+          <button type="button" class="book-nav-btn" id="bookPrev" disabled><i class="fas fa-arrow-left" aria-hidden="true"></i> Previous</button>
+          <span class="book-page-num" id="bookPageNum">Plate I of IV</span>
+          <button type="button" class="book-nav-btn" id="bookNext">Plate II: Retrieval <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BIBTEX ===== -->
+<section id="bibtex" data-reveal>
+  <div class="wrap narrow">
+    <h2>BibTeX</h2>
+    <div class="bib-box">
+      <button type="button" class="copy-btn" id="copyBib"><i class="far fa-copy" aria-hidden="true"></i> Copy</button>
+      <pre><code id="bibCode">@inproceedings{cher2027phenomap,
+  title     = {PhenoMap: Phenological Neural Fields for Ecological Mapping},
+  author    = {Cher, Daniel and Wei, Brian and Sastry, Srikumar and Xing, Eric and Jarosz, Phoenix and Sandvig, Rowan and Jacobs, Nathan},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}</code></pre>
+    </div>
+
+    <div class="ack" style="margin-top: 26px;">
+      <strong>Acknowledgments.</strong> This research used the TGI RAILs advanced compute and data resource, supported by the National Science Foundation (award OAC-2232860) and the Taylor Geospatial Institute. This work is also supported by the Ann W. and Spencer T. Olin Chancellor's Fellowship at Washington University in St. Louis and by the AI-ACCESS National Research Traineeship, funded by the National Science Foundation (award DGE-2244165).
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>PhenoMap &middot; <a href="https://mvrl.cse.wustl.edu/" target="_blank">Multimodal Vision Research Laboratory</a> &middot; Washington University in St. Louis &middot; <a href="../index.html">Back to Dan Cher's homepage</a></p>
+  </div>
+</footer>
+
+<!-- Image lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure">
+  <img id="lightboxImg" src="" alt=""/>
+</div>
+
+<script>
+  // ===== 0. Opening Sakura Bloom Explosion =====
+  var petalLayer = document.getElementById('petalLayer');
+  var introCurtain = document.getElementById('introCurtain');
+  var introTimers = [];
+
+  function burstSakuraPetals(count) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var fills = ['#fbcfe8', '#f9a8d4', '#f472b6', '#fda4af'];
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('div');
+      el.className = 'burst-petal';
+      var angle = (Math.PI * 2 * i / count) + (Math.random() - 0.5) * 0.35;
+      var dist = 160 + Math.random() * 340;
+      var bx = Math.cos(angle) * dist;
+      var by = Math.sin(angle) * dist + 40;
+      var rot = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 240);
+      var size = 13 + Math.random() * 11;
+      var dur = (1.1 + Math.random() * 0.75).toFixed(2) + 's';
+      var fill = fills[i % fills.length];
+      el.style.setProperty('--bx', bx.toFixed(0) + 'px');
+      el.style.setProperty('--by', by.toFixed(0) + 'px');
+      el.style.setProperty('--rot', rot.toFixed(0) + 'deg');
+      el.style.setProperty('--dur', dur);
+      el.innerHTML = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 18 18"><path d="M9 1 C4 5 3 11 9 17 C15 11 14 5 9 1 Z" fill="' + fill + '" opacity="0.92"/></svg>';
+      petalLayer.appendChild(el);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 2100);
+      })(el);
+    }
+  }
+
+  function spawnDriftPetals(count) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var fills = ['#fbcfe8', '#f9a8d4', '#f472b6'];
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('div');
+      el.className = 'falling-petal';
+      var size = 11 + Math.random() * 8;
+      el.style.left = (15 + Math.random() * 70) + 'vw';
+      el.style.animationDelay = (Math.random() * 0.4).toFixed(2) + 's';
+      el.style.setProperty('--dx', ((Math.random() - 0.35) * 160).toFixed(0) + 'px');
+      el.style.setProperty('--dy', (280 + Math.random() * 320).toFixed(0) + 'px');
+      el.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (150 + Math.random() * 200)).toFixed(0) + 'deg');
+      el.style.setProperty('--dur', (2.3 + Math.random() * 1.6).toFixed(2) + 's');
+      el.innerHTML = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 16 16"><path d="M8 1 C4 4 3 10 8 15 C13 10 12 4 8 1 Z" fill="' + fills[i % fills.length] + '" opacity="0.88"/></svg>';
+      petalLayer.appendChild(el);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 4400);
+      })(el);
+    }
+  }
+
+  function dismissIntro() {
+    introTimers.forEach(clearTimeout);
+    introTimers = [];
+    introCurtain.classList.add('done');
+  }
+
+  function playBloomIntro() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dismissIntro();
+      return;
+    }
+    introTimers.forEach(clearTimeout);
+    introTimers = [];
+    introCurtain.classList.remove('done');
+    // Restart SVG animations cleanly when replayed
+    var svg = introCurtain.querySelector('.intro-bloom-svg');
+    var clone = svg.cloneNode(true);
+    svg.parentNode.replaceChild(clone, svg);
+
+    introTimers.push(setTimeout(function () { burstSakuraPetals(32); }, 720));
+    introTimers.push(setTimeout(function () { introCurtain.classList.add('done'); }, 1220));
+  }
+
+  introCurtain.addEventListener('click', dismissIntro);
+  document.getElementById('replayBloom').addEventListener('click', playBloomIntro);
+  playBloomIntro();
+
+  // ===== 1. Clean Interactive Method Explorer =====
+  var activePart = null;
+  function selectMethodPart(part) {
+    activePart = (activePart === part) ? null : part;
+    document.querySelectorAll('.hotspot').forEach(function (h) {
+      h.classList.toggle('active', h.dataset.part === activePart);
+    });
+    document.querySelectorAll('.method-pills .pill-btn').forEach(function (b) {
+      var on = b.dataset.part === activePart;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('.method-detail').forEach(function (d) {
+      d.classList.toggle('active', activePart !== null && d.id === 'detail-' + activePart);
+    });
+  }
+  document.querySelectorAll('.hotspot, .method-pills .pill-btn').forEach(function (el) {
+    el.addEventListener('click', function () { selectMethodPart(el.dataset.part); });
+  });
+
+  // ===== 1b. Interactive Real-Photo Static vs Dynamic Space Visualizer =====
+  (function () {
+    var stage = document.getElementById('spaceStage');
+    var halosStatic = document.getElementById('halosStatic');
+    var halosDynamic = document.getElementById('halosDynamic');
+    var spaceTitle = document.getElementById('spaceTitle');
+    var hoverCap = document.getElementById('spaceHoverCap');
+    var defaultCapHTML = hoverCap.innerHTML;
+
+    var species = [
+      { key: 'trillium', label: 'Pacific Trillium (Trillium ovatum)' },
+      { key: 'rubus',    label: 'Salmonberry (Rubus spectabilis)' },
+      { key: 'sumac',    label: 'Smooth Sumac (Rhus glabra)' }
+    ];
+    var phases = [
+      { key: 'veg', label: 'Vegetative', color: '#2e7d32' },
+      { key: 'bud', label: 'Budding',    color: '#d4a017' },
+      { key: 'flo', label: 'Flowering',  color: '#c62828' },
+      { key: 'fru', label: 'Fruiting',   color: '#7e22ce' }
+    ];
+
+    // Stage coordinate space is 540 x 312 -> convert to % so thumbnails stay responsive!
+    var staticCenters = [[96, 146], [270, 146], [444, 146]];
+    var staticOffsets = [[-36, -34], [36, -34], [36, 34], [-36, 34]];
+
+    var dynamicCenters = [[104, 156], [270, 76], [436, 156], [270, 236]];
+    var dynamicOffsets = [[-34, 24], [0, -32], [34, 24]];
+
+    var thumbs = [];
+    species.forEach(function (sp, s) {
+      phases.forEach(function (ph, p) {
+        var box = document.createElement('div');
+        box.className = 'space-thumb';
+        box.style.borderColor = ph.color;
+        var img = document.createElement('img');
+        img.src = 'static/images/samples/' + sp.key + '_' + ph.key + '.jpg';
+        img.alt = sp.label + ' — ' + ph.label;
+        img.loading = 'lazy';
+        box.appendChild(img);
+        box.addEventListener('mouseenter', function () {
+          hoverCap.innerHTML = '<strong style="color:#1c2330">' + sp.label + '</strong> &middot; <span style="color:' + ph.color + ';font-weight:600">' + ph.label + '</span>';
+        });
+        box.addEventListener('mouseleave', function () {
+          hoverCap.innerHTML = defaultCapHTML;
+        });
+        stage.appendChild(box);
+        thumbs.push({
+          el: box,
+          sx: (staticCenters[s][0] + staticOffsets[p][0]) / 540 * 100,
+          sy: (staticCenters[s][1] + staticOffsets[p][1]) / 312 * 100,
+          dx: (dynamicCenters[p][0] + dynamicOffsets[s][0]) / 540 * 100,
+          dy: (dynamicCenters[p][1] + dynamicOffsets[s][1]) / 312 * 100
+        });
+      });
+    });
+
+    function setSpaceMode(mode) {
+      var isStatic = mode === 'static';
+      halosStatic.setAttribute('opacity', isStatic ? '1' : '0');
+      halosDynamic.setAttribute('opacity', isStatic ? '0' : '1');
+      spaceTitle.innerHTML = isStatic
+        ? 'Static Channel (z<sub>s</sub>): grouped by species'
+        : 'Dynamic Channel (z<sub>d</sub>): aligned by phenophase';
+      thumbs.forEach(function (t) {
+        t.el.style.left = (isStatic ? t.sx : t.dx).toFixed(2) + '%';
+        t.el.style.top  = (isStatic ? t.sy : t.dy).toFixed(2) + '%';
+      });
+    }
+
+    document.querySelectorAll('#spaceSeg button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#spaceSeg button').forEach(function (b) { b.classList.remove('on'); });
+        btn.classList.add('on');
+        setSpaceMode(btn.dataset.space);
+      });
+    });
+    setSpaceMode('static');
+  })();
+
+  // ===== 2. Field Guide Book Plates & In-Plate Toggles =====
+  var chapterTitles = ['Latent Space', 'Retrieval', 'Field Surveys', 'Continental Map'];
+  var plateRomans = ['I', 'II', 'III', 'IV'];
+  var curChapter = 0;
+  var chapterTabs = document.querySelectorAll('.chapter-tab');
+  var chapterPages = document.querySelectorAll('.book-chapter');
+  var bookPrev = document.getElementById('bookPrev');
+  var bookNext = document.getElementById('bookNext');
+  var bookPageNum = document.getElementById('bookPageNum');
+
+  function setChapter(idx) {
+    curChapter = Math.max(0, Math.min(chapterTitles.length - 1, idx));
+    if (curChapter !== 3 && typeof stopPlay === 'function') stopPlay();
+    chapterTabs.forEach(function (t) {
+      var on = Number(t.dataset.ch) === curChapter;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    chapterPages.forEach(function (p, i) {
+      p.classList.toggle('active', i === curChapter);
+    });
+    bookPageNum.textContent = 'Plate ' + plateRomans[curChapter] + ' of IV';
+    bookPrev.disabled = (curChapter === 0);
+    bookPrev.innerHTML = curChapter > 0
+      ? '<i class="fas fa-arrow-left" aria-hidden="true"></i> Plate ' + plateRomans[curChapter - 1]
+      : '<i class="fas fa-arrow-left" aria-hidden="true"></i> Previous';
+    bookNext.disabled = (curChapter === chapterTitles.length - 1);
+    bookNext.innerHTML = curChapter < chapterTitles.length - 1
+      ? 'Plate ' + plateRomans[curChapter + 1] + ': ' + chapterTitles[curChapter + 1] + ' <i class="fas fa-arrow-right" aria-hidden="true"></i>'
+      : 'End of Guide <i class="fas fa-check" aria-hidden="true"></i>';
+  }
+  chapterTabs.forEach(function (t) {
+    t.addEventListener('click', function () { setChapter(Number(t.dataset.ch)); });
+  });
+  bookPrev.addEventListener('click', function () { setChapter(curChapter - 1); });
+  bookNext.addEventListener('click', function () { setChapter(curChapter + 1); });
+
+  // Links pointing to #maps jump directly into Chapter 4 of the Field Guide
+  document.querySelectorAll('a[href="#maps"]').forEach(function (a) {
+    a.addEventListener('click', function () { setChapter(3); });
+  });
+
+  // Chapter 2: Retrieval table toggle
+  document.querySelectorAll('#retTableSeg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-tab');
+      document.querySelectorAll('#retTableSeg button').forEach(function (b) { b.classList.toggle('on', b === btn); });
+      document.querySelectorAll('#chapter-1 .tab-panel').forEach(function (p) {
+        p.classList.toggle('active', p.id === target);
+      });
+    });
+  });
+
+  // Chapter 3: USA-NPN view toggle
+  document.querySelectorAll('#npnSeg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-npn');
+      document.querySelectorAll('#npnSeg button').forEach(function (b) { b.classList.toggle('on', b === btn); });
+      document.querySelectorAll('#chapter-2 .tab-panel').forEach(function (p) {
+        p.classList.toggle('active', p.id === target);
+      });
+    });
+  });
+
+  // ===== 3. Static-to-Interactive Zoom-In Seasonal CONUS Map Player =====
+  var months = [
+    { label: 'Jan 1', src: 'static/images/months/m01.png' },
+    { label: 'Feb 1', src: 'static/images/months/m02.png' },
+    { label: 'Mar 1', src: 'static/images/months/m03.png' },
+    { label: 'Apr 1', src: 'static/images/months/m04.png' },
+    { label: 'May 1', src: 'static/images/months/m05.png' },
+    { label: 'Jun 1', src: 'static/images/months/m06.png' },
+    { label: 'Jul 1', src: 'static/images/months/m07.png' },
+    { label: 'Aug 1', src: 'static/images/months/m08.png' }
+  ];
+  months.forEach(function (m) { var im = new Image(); im.src = m.src; });
+
+  var curMonth = 0;
+  var playTimer = null;
+  var isZoomed = false;
+  var monthImg = document.getElementById('monthImg');
+  var monthReadout = document.getElementById('monthReadout');
+  var monthSlider = document.getElementById('monthSlider');
+  var playBtn = document.getElementById('playBtn');
+  var monthPills = document.querySelectorAll('#monthPills .month-pill');
+  var mapStripView = document.getElementById('mapStripView');
+  var mapPlayerView = document.getElementById('mapPlayerView');
+  var mapModeBtn = document.getElementById('mapModeBtn');
+  var mapCap = document.getElementById('mapCap');
+
+  function setMonth(idx) {
+    curMonth = (idx + months.length) % months.length;
+    monthImg.src = months[curMonth].src;
+    monthImg.alt = 'CONUS ICA phenology map for Yarrow on ' + months[curMonth].label;
+    monthReadout.textContent = months[curMonth].label;
+    monthSlider.value = curMonth;
+    monthPills.forEach(function (p) { p.classList.toggle('active', Number(p.dataset.idx) === curMonth); });
+  }
+  function startPlay() {
+    if (playTimer) clearInterval(playTimer);
+    playBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i>';
+    playBtn.setAttribute('aria-label', 'Pause seasonal progression');
+    playTimer = setInterval(function () { setMonth(curMonth + 1); }, 820);
+  }
+  function stopPlay() {
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    playBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i>';
+    playBtn.setAttribute('aria-label', 'Play seasonal progression');
+  }
+  function enterPlayer() {
+    if (isZoomed) return;
+    isZoomed = true;
+    mapStripView.classList.add('zooming-out');
+    setTimeout(function () {
+      mapStripView.style.display = 'none';
+      mapStripView.classList.remove('zooming-out');
+      setMonth(0);
+      mapPlayerView.classList.add('open');
+      mapModeBtn.classList.add('outline');
+      mapModeBtn.innerHTML = '<i class="fas fa-th" aria-hidden="true"></i> All 8 months';
+      mapCap.innerHTML = 'Three ICA components of CONUS field embeddings rendered as RGB. Toggle <strong>100th Meridian</strong> to highlight the humid-East / semi-arid-West divide.';
+      startPlay();
+    }, 280);
+  }
+  function exitPlayer() {
+    if (!isZoomed) return;
+    isZoomed = false;
+    stopPlay();
+    mapPlayerView.classList.remove('open');
+    mapStripView.style.display = 'block';
+    monthReadout.textContent = 'Jan 1 – Aug 1';
+    mapModeBtn.classList.remove('outline');
+    mapModeBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> Play progression';
+    mapCap.innerHTML = 'Three ICA components of CONUS field embeddings rendered as RGB. Press <strong>Play progression</strong> to zoom in and step from January through August.';
+  }
+
+  mapModeBtn.addEventListener('click', function () {
+    if (isZoomed) exitPlayer(); else enterPlayer();
+  });
+  mapStripView.addEventListener('click', enterPlayer);
+
+  playBtn.addEventListener('click', function () {
+    if (playTimer) stopPlay(); else startPlay();
+  });
+  monthSlider.addEventListener('input', function () { stopPlay(); setMonth(Number(monthSlider.value)); });
+  monthPills.forEach(function (p) {
+    p.addEventListener('click', function () { stopPlay(); setMonth(Number(p.dataset.idx)); });
+  });
+  document.getElementById('meridianToggle').addEventListener('change', function (e) {
+    document.getElementById('meridianLine').classList.toggle('show', e.target.checked);
+  });
+
+  // ===== 4. Image Lightbox =====
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  document.querySelectorAll('.zoomable').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', function () { lightbox.classList.remove('open'); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      lightbox.classList.remove('open');
+      dismissIntro();
+    }
+  });
+
+  // ===== 5. Copy BibTeX =====
+  var copyBtn = document.getElementById('copyBib');
+  var bibCode = document.getElementById('bibCode');
+  copyBtn.addEventListener('click', function () {
+    navigator.clipboard.writeText(bibCode.textContent).then(function () {
+      copyBtn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Copied';
+      setTimeout(function () {
+        copyBtn.innerHTML = '<i class="far fa-copy" aria-hidden="true"></i> Copy';
+      }, 2000);
+    });
+  });
+
+  // ===== 6. Scroll-Reveal =====
+  var reveals = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('revealed'); });
+  }
+
+  // ===== 7. Scroll-Driven Background Hue & Scroll-Triggered Phenophase Icons =====
+  var seasonBar = document.getElementById('seasonBar');
+
+  // Subtle pastel seasonal canvas hues:
+  // Vegetative (pale sage) -> Budding (warm cream-gold) -> Flowering (soft sakura rose) -> Fruiting (soft berry lavender)
+  var bgStops = [
+    { p: 0.00, rgb: [243, 250, 244] },
+    { p: 0.34, rgb: [254, 250, 239] },
+    { p: 0.67, rgb: [254, 243, 247] },
+    { p: 1.00, rgb: [248, 243, 253] }
+  ];
+  var phaseIcons = ['#bg-leaf', '#bg-bud', '#bg-flower', '#bg-fruit'];
+
+  var scrollP = 0;
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function interpBg(p) {
+    for (var i = 0; i < bgStops.length - 1; i++) {
+      var a = bgStops[i], b = bgStops[i + 1];
+      if (p >= a.p && p <= b.p) {
+        var t = (p - a.p) / (b.p - a.p);
+        var r = Math.round(a.rgb[0] + (b.rgb[0] - a.rgb[0]) * t);
+        var g = Math.round(a.rgb[1] + (b.rgb[1] - a.rgb[1]) * t);
+        var bl = Math.round(a.rgb[2] + (b.rgb[2] - a.rgb[2]) * t);
+        return 'rgb(' + r + ',' + g + ',' + bl + ')';
+      }
+    }
+    var last = bgStops[bgStops.length - 1].rgb;
+    return 'rgb(' + last[0] + ',' + last[1] + ',' + last[2] + ')';
+  }
+
+  function pickIconForProgress(p) {
+    var pos = clamp01(p) * 3;
+    var base = Math.floor(pos);
+    var frac = pos - base;
+    if (base >= 3) return phaseIcons[3];
+    return (Math.random() < frac) ? phaseIcons[base + 1] : phaseIcons[base];
+  }
+
+  // Spawn delicate icons ONLY while actively scrolling; fade out to total stillness when reading
+  var bgLayer = document.getElementById('phenoParticles');
+  var activeIcons = [];
+  var animRunning = false;
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sideFlip = 0;
+
+  function spawnScrollIcon() {
+    if (reducedMotion || !bgLayer || activeIcons.length >= 12) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    var use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', pickIconForProgress(scrollP));
+    // Place in the left or right margins on desktop, alternating sides cleanly
+    var x;
+    if (W > 960) {
+      var margin = Math.max(48, (W - 1060) * 0.5 + 36);
+      x = (sideFlip++ % 2 === 0)
+        ? 18 + Math.random() * Math.max(30, margin - 26)
+        : W - 18 - Math.random() * Math.max(30, margin - 26);
+    } else {
+      x = (sideFlip++ % 2 === 0) ? (12 + Math.random() * 44) : (W - 12 - Math.random() * 44);
+    }
+    var y = 60 + Math.random() * Math.max(120, H * 0.55);
+    bgLayer.appendChild(use);
+    activeIcons.push({
+      el: use,
+      x: x,
+      y: y,
+      vy: 0.45 + Math.random() * 0.45,
+      swayAmp: 10 + Math.random() * 14,
+      swayFreq: 0.025 + Math.random() * 0.02,
+      swayPhase: Math.random() * Math.PI * 2,
+      rot: Math.random() * 360,
+      vrot: (Math.random() - 0.5) * 1.1,
+      scale: 0.65 + Math.random() * 0.35,
+      maxOp: 0.34 + Math.random() * 0.16,
+      age: 0,
+      life: 135 + Math.random() * 55 // ~2.5s before fading completely out
+    });
+    if (!animRunning) {
+      animRunning = true;
+      requestAnimationFrame(stepIcons);
+    }
+  }
+
+  function stepIcons() {
+    for (var i = activeIcons.length - 1; i >= 0; i--) {
+      var pt = activeIcons[i];
+      pt.age += 1;
+      pt.y += pt.vy;
+      pt.rot += pt.vrot;
+      var t = pt.age / pt.life;
+      if (t >= 1) {
+        if (pt.el.parentNode) pt.el.parentNode.removeChild(pt.el);
+        activeIcons.splice(i, 1);
+        continue;
+      }
+      // Smooth fade-in (first 15%) and gentle fade-out (last 45%)
+      var alpha = t < 0.15 ? (t / 0.15) : (t > 0.55 ? (1 - t) / 0.45 : 1);
+      var curX = pt.x + Math.sin(pt.age * pt.swayFreq + pt.swayPhase) * pt.swayAmp;
+      pt.el.setAttribute('opacity', (pt.maxOp * alpha).toFixed(3));
+      pt.el.setAttribute(
+        'transform',
+        'translate(' + curX.toFixed(1) + ',' + pt.y.toFixed(1) + ') rotate(' + pt.rot.toFixed(1) + ') scale(' + pt.scale.toFixed(2) + ')'
+      );
+    }
+    if (activeIcons.length > 0) {
+      requestAnimationFrame(stepIcons);
+    } else {
+      animRunning = false;
+    }
+  }
+
+  var lastScrollY = window.scrollY;
+  var scrollAccum = 0;
+  var ticking = false;
+  function updatePhenoScroll() {
+    ticking = false;
+    var y = window.scrollY;
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    scrollP = docH > 0 ? clamp01(y / docH) : 0;
+
+    seasonBar.style.width = (scrollP * 100).toFixed(2) + '%';
+    document.body.style.backgroundColor = interpBg(scrollP);
+
+    var dy = Math.abs(y - lastScrollY);
+    lastScrollY = y;
+    scrollAccum += dy;
+    if (scrollAccum >= 110) {
+      scrollAccum = 0;
+      spawnScrollIcon();
+    }
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updatePhenoScroll);
+    }
+  }, { passive: true });
+  updatePhenoScroll();
+</script>
+</body>
+</html>
